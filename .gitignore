@@ -1,0 +1,10 @@
+.env
+db.sqlite3
+db.sqlite3-*
+.venv/
+__pycache__/
+*.pyc
+/staticfiles/
+.vscode/
+.idea/
+.claude/settings.local.json

@@ -1,0 +1,10 @@
+{# Usage: {% include "includes/code_block.html" with code=x.code language=q.language label=q.get_language_display only %} #}
+{% if code %}
+<div class="code-block">
+  <div class="code-block-bar">
+    <span>{{ label }}</span>
+    <button type="button" class="btn btn-sm btn-outline-secondary" data-copy hidden>Copy code</button>
+  </div>
+  <pre tabindex="0"><code class="language-{{ language }}">{{ code }}</code></pre>
+</div>
+{% endif %}

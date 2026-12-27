@@ -1,0 +1,5 @@
+{# Usage: {% include "includes/empty.html" with text="No notes yet." url=some_url action="Write one" only %} #}
+<div class="empty-state">
+  <p class="mb-2">{{ text }}</p>
+  {% if url %}<a class="btn btn-outline-secondary" href="{{ url }}">{{ action }}</a>{% endif %}
+</div>

@@ -1,0 +1,107 @@
+:root {
+  --th-ink: #1B2430;      --th-muted: #556070;
+  --th-page: #F6F7F9;     --th-surface: #FFFFFF;  --th-line: #D9DEE5;
+  --th-primary: #1F5FBF;  --th-primary-dark: #184C99;
+  --th-accepted: #1B6E44; --th-points: #8A5200;   --th-danger: #B3261E;
+
+  --bs-body-color: var(--th-ink);
+  --bs-body-bg: var(--th-page);
+  --bs-border-color: var(--th-line);
+  --bs-link-color-rgb: 31, 95, 191;
+  --bs-link-hover-color-rgb: 24, 76, 153;
+}
+
+.btn-primary {
+  --bs-btn-bg: var(--th-primary);
+  --bs-btn-border-color: var(--th-primary);
+  --bs-btn-hover-bg: var(--th-primary-dark);
+  --bs-btn-hover-border-color: var(--th-primary-dark);
+  --bs-btn-active-bg: var(--th-primary-dark);
+  --bs-btn-active-border-color: var(--th-primary-dark);
+  --bs-btn-disabled-bg: var(--th-primary);
+  --bs-btn-disabled-border-color: var(--th-primary);
+}
+
+/* Bootstrap's own grey and red are too light on --th-page. */
+.btn-outline-secondary {
+  --bs-btn-color: var(--th-muted);
+  --bs-btn-border-color: var(--th-muted);
+  --bs-btn-hover-bg: var(--th-muted);
+  --bs-btn-hover-border-color: var(--th-muted);
+  --bs-btn-active-bg: var(--th-muted);
+  --bs-btn-active-border-color: var(--th-muted);
+}
+
+.btn-outline-danger {
+  --bs-btn-color: var(--th-danger);
+  --bs-btn-border-color: var(--th-danger);
+  --bs-btn-hover-bg: var(--th-danger);
+  --bs-btn-hover-border-color: var(--th-danger);
+  --bs-btn-active-bg: var(--th-danger);
+  --bs-btn-active-border-color: var(--th-danger);
+}
+
+.btn-danger {
+  --bs-btn-bg: var(--th-danger);
+  --bs-btn-border-color: var(--th-danger);
+}
+
+/* Type */
+body { line-height: 1.6; }
+h1 { font-size: 1.75rem; font-weight: 600; }
+h2 { font-size: 1.25rem; font-weight: 600; }
+.meta { color: var(--th-muted); font-size: 0.875rem; }
+.prose { max-width: 70ch; overflow-wrap: anywhere; }
+.narrow { max-width: 40rem; }
+
+pre, code, textarea.code-input {
+  font-family: ui-monospace, "Cascadia Code", Consolas, Menlo, monospace;
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+/* Navbar */
+.navbar { background: var(--th-ink); }
+.navbar .nav-link { color: rgba(255, 255, 255, 0.85); }
+.navbar .nav-link:hover, .navbar .nav-link:focus-visible { color: #fff; }
+.skip-link { position: absolute; z-index: 10; padding: 0.5rem 1rem; background: #fff; }
+
+/* Surfaces: rows inside a .panel, or a .panel on its own */
+.panel {
+  background: var(--th-surface);
+  border: 1px solid var(--th-line);
+  border-radius: 0.375rem;
+  padding: 1rem;
+  overflow-wrap: anywhere;
+}
+.rows { list-style: none; margin: 0; padding: 0; background: var(--th-surface); border: 1px solid var(--th-line); border-radius: 0.375rem; overflow-wrap: anywhere; }
+.rows > li { padding: 0.75rem 1rem; }
+.rows > li + li { border-top: 1px solid var(--th-line); }
+.empty-state { padding: 2rem 1rem; text-align: center; border: 1px dashed var(--th-line); border-radius: 0.375rem; }
+
+/* Labels: always contain a word, never colour alone */
+.tag { display: inline-block; padding: 0 0.5rem; border: 1px solid currentColor; border-radius: 0.375rem; font-size: 0.8125rem; color: var(--th-muted); }
+.tag-accepted { color: var(--th-accepted); }
+.tag-pending { color: var(--th-points); }
+.tag-danger { color: var(--th-danger); }
+.solution-accepted { border: 2px solid var(--th-accepted); }
+
+.amount { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.amount-plus { color: var(--th-accepted); }
+.amount-minus { color: var(--th-danger); }
+
+/* Code */
+.code-block { border: 1px solid var(--th-line); border-radius: 0.375rem; background: var(--th-surface); margin: 1rem 0; overflow: hidden; }
+.code-block-bar { display: flex; justify-content: space-between; align-items: center; padding: 0.375rem 0.75rem; border-bottom: 1px solid var(--th-line); color: var(--th-muted); font-size: 0.875rem; }
+.code-block pre, .chat-text pre { margin: 0; padding: 0.75rem; overflow-x: auto; background: transparent; }
+.chat-text pre { border: 1px solid var(--th-line); border-radius: 0.375rem; margin-bottom: 1rem; }
+.chat-text table { display: block; overflow-x: auto; }
+.chat-text th, .chat-text td { border: 1px solid var(--th-line); padding: 0.25rem 0.5rem; }
+
+/* Forms: Django sets aria-invalid on fields with errors */
+[aria-invalid="true"] { border-color: var(--th-danger); }
+.field-error { color: var(--th-danger); font-size: 0.875rem; margin-top: 0.25rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}

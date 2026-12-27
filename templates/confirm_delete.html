@@ -1,0 +1,14 @@
+{# Context: `heading`, `warning` (optional), `cancel_url`. #}
+{% extends "base.html" %}
+{% block title %}{{ heading }}{% endblock %}
+{% block content %}
+<div class="narrow">
+  <h1>{{ heading }}</h1>
+  <p>{{ warning|default:"This can't be undone." }}</p>
+  <form method="post">
+    {% csrf_token %}
+    <button class="btn btn-danger" data-busy="Deleting…">Delete</button>
+    <a class="btn btn-outline-secondary" href="{{ cancel_url }}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

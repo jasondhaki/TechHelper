@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}{{ person.username }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+  <div>
+    <h1 class="mb-1">{{ person.username }}</h1>
+    <p class="mb-0"><strong>{{ person.reputation }}</strong> reputation <span class="meta">· joined {{ person.date_joined|date:"F Y" }}</span></p>
+  </div>
+  {% if person == user %}<a class="btn btn-outline-secondary" href="{% url 'accounts:edit' %}">Edit profile</a>{% endif %}
+</div>
+{% if person.expertise %}<p><span class="meta">Expertise:</span> {{ person.expertise }}</p>{% endif %}
+{% if person.bio %}<div class="prose">{{ person.bio|linebreaks }}</div>{% endif %}
+
+<h2 class="mt-5">Recent questions</h2>
+{% if questions %}
+<ul class="rows">
+  {% for question in questions %}
+    <li><a href="{{ question.get_absolute_url }}">{{ question.title }}</a> <div class="meta">{{ question.created_at|date:"j M Y" }}</div></li>
+  {% endfor %}
+</ul>
+{% else %}<p class="meta">No questions yet.</p>{% endif %}
+
+<h2 class="mt-5">Recent solutions</h2>
+{% if solutions %}
+<ul class="rows">
+  {% for solution in solutions %}
+    <li>
+      <a href="{{ solution.get_absolute_url }}">{{ solution.question.title }}</a>
+      {% if solution.is_accepted %}<span class="tag tag-accepted">Accepted</span>{% endif %}
+      <div class="meta">{{ solution.created_at|date:"j M Y" }}</div>
+    </li>
+  {% endfor %}
+</ul>
+{% else %}<p class="meta">No solutions yet.</p>{% endif %}
+{% endblock %}
