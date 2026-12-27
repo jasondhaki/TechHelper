@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Jobs and internships{% endblock %}
+{% block content %}
+<h1>Jobs and internships</h1>
+<nav class="d-flex flex-wrap gap-2 mb-3" aria-label="Filter listings">
+  <a class="btn btn-sm btn-outline-secondary{% if not kind %} active{% endif %}"{% if not kind %} aria-current="page"{% endif %} href="{% url 'listings:list' %}">All</a>
+  {% for value, label in kinds %}
+    <a class="btn btn-sm btn-outline-secondary{% if kind == value %} active{% endif %}"{% if kind == value %} aria-current="page"{% endif %} href="?kind={{ value }}">{{ label }}s</a>
+  {% endfor %}
+</nav>
+{% if page_obj.object_list %}
+<ul class="rows">
+  {% for listing in page_obj %}{% include "listings/_row.html" %}{% endfor %}
+</ul>
+{% include "includes/pagination.html" %}
+{% elif kind %}
+{% url 'listings:list' as all_url %}
+{% include "includes/empty.html" with text="No open listings right now." url=all_url action="Show all listings" only %}
+{% else %}
+{% include "includes/empty.html" with text="No open listings right now." only %}
+{% endif %}
+{% endblock %}

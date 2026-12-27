@@ -3,6 +3,9 @@ from django.urls import include, path
 
 from . import views
 
+admin.site.site_header = "TechHelper admin"
+admin.site.site_title = "TechHelper admin"
+
 urlpatterns = [
     path("", views.home, name="home"),
     path("", include("accounts.urls")),

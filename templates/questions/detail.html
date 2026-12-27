@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}{{ question.title }}{% endblock %}
+{% block content %}
+<article>
+  <h1 class="prose">{{ question.title }}</h1>
+  <p class="meta">
+    <span class="tag">{{ question.get_language_display }}</span>
+    {% if is_solved %}<span class="tag tag-accepted">Solved</span>{% endif %}
+    Asked by <a href="{% url 'accounts:profile' question.author.username %}">{{ question.author.username }}</a>
+    on {{ question.created_at|date:"j M Y" }}
+  </p>
+  <div class="prose">{{ question.body|linebreaks }}</div>
+  {% include "includes/code_block.html" with code=question.code language=question.language label=question.get_language_display only %}
+  {% if is_asker %}
+  <div class="d-flex gap-2">
+    <a class="btn btn-sm btn-outline-secondary" href="{% url 'questions:edit' question.pk %}">Edit question</a>
+    <a class="btn btn-sm btn-outline-danger" href="{% url 'questions:delete' question.pk %}">Delete question</a>
+  </div>
+  {% endif %}
+</article>
+
+<h2 class="mt-5">{{ solutions|length }} solution{{ solutions|length|pluralize }}</h2>
+{% for solution in solutions %}
+<article id="solution-{{ solution.pk }}" class="panel mb-3{% if solution.is_accepted %} solution-accepted{% endif %}">
+  <p class="meta">
+    {% if solution.is_accepted %}<span class="tag tag-accepted">Accepted</span>{% endif %}
+    <a href="{% url 'accounts:profile' solution.author.username %}">{{ solution.author.username }}</a>
+    · {{ solution.created_at|date:"j M Y" }}
+  </p>
+  <div class="prose">{{ solution.body|linebreaks }}</div>
+  {% include "includes/code_block.html" with code=solution.code language=question.language label=question.get_language_display only %}
+  {% if is_asker and not is_solved and solution.author_id != user.pk %}
+  <form method="post" action="{% url 'questions:accept' solution.pk %}" class="d-flex flex-wrap align-items-center gap-2">
+    {% csrf_token %}
+    <button class="btn btn-sm btn-primary" data-busy="Accepting…" aria-label="Accept solution by {{ solution.author.username }}">Accept solution</button>
+    <span class="meta">This can't be changed later.</span>
+  </form>
+  {% endif %}
+  {% if solution.author_id == user.pk and not solution.is_accepted %}
+  <div class="d-flex gap-2">
+    <a class="btn btn-sm btn-outline-secondary" href="{% url 'questions:solution_edit' solution.pk %}">Edit solution</a>
+    <a class="btn btn-sm btn-outline-danger" href="{% url 'questions:solution_delete' solution.pk %}">Delete solution</a>
+  </div>
+  {% endif %}
+</article>
+{% empty %}
+<p class="meta">No solutions yet.</p>
+{% endfor %}
+
+{% if not user.is_authenticated %}
+<p class="mt-5"><a class="btn btn-primary" href="{% url 'accounts:login' %}?next={{ question.get_absolute_url|urlencode }}">Log in to answer</a></p>
+{% elif not is_asker %}
+<h2 class="mt-5">Your solution</h2>
+<form method="post" action="{% url 'questions:solve' question.pk %}">
+  {% csrf_token %}
+  {% include "includes/form.html" %}
+  <button class="btn btn-primary" data-busy="Posting…">Post solution</button>
+</form>
+{% endif %}
+{% endblock %}

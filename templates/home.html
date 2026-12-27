@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+{% if user.is_authenticated %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+  <h1 class="mb-0">Home</h1>
+  <a class="btn btn-primary" href="{% url 'questions:create' %}">Ask a question</a>
+</div>
+{% else %}
+<div class="mb-5">
+  <h1>TechHelper</h1>
+  <p class="prose">Post programming questions with your code and get solutions from other developers. Earn points when your solution is accepted, and spend them on an AI assistant for programming.</p>
+  <a class="btn btn-primary" href="{% url 'accounts:signup' %}">Sign up</a>
+</div>
+{% endif %}
+<div class="row gy-5">
+  <section class="col-lg-7">
+    <h2>Latest questions</h2>
+    {% if questions %}
+      <ul class="rows">
+        {% for question in questions %}{% include "questions/_row.html" %}{% endfor %}
+      </ul>
+      <p class="mt-3 mb-0"><a href="{% url 'questions:list' %}">All questions</a></p>
+    {% else %}
+      {% url 'questions:create' as ask_url %}
+      {% include "includes/empty.html" with text="No questions yet." url=ask_url action="Ask the first one" only %}
+    {% endif %}
+  </section>
+  <section class="col-lg-5">
+    <h2>Jobs and internships</h2>
+    {% if listings %}
+      <ul class="rows">
+        {% for listing in listings %}{% include "listings/_row.html" %}{% endfor %}
+      </ul>
+      <p class="mt-3 mb-0"><a href="{% url 'listings:list' %}">All jobs and internships</a></p>
+    {% else %}
+      {% include "includes/empty.html" with text="No open listings right now." only %}
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

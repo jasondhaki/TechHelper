@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Edit solution{% endblock %}
+{% block content %}
+<h1>Edit solution</h1>
+<p>For <a href="{{ solution.question.get_absolute_url }}">{{ solution.question.title }}</a></p>
+<form method="post">
+  {% csrf_token %}
+  {% include "includes/form.html" %}
+  <button class="btn btn-primary" data-busy="Saving…">Save solution</button>
+  <a class="btn btn-outline-secondary" href="{{ solution.get_absolute_url }}">Cancel</a>
+</form>
+{% endblock %}

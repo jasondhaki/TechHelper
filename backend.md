@@ -53,7 +53,7 @@ models.UniqueConstraint(fields=["user"], condition=models.Q(status="pending"),
 
 ## Points: `points/services.py`
 
-Amounts come from settings (`systems.md`). Every function is `@transaction.atomic`.
+Amounts come from settings (`systems.md`). Every function runs in a transaction. Refusals raise a `PointsError` whose message is written for the user.
 
 | Function | Does | Refuses when |
 |---|---|---|
@@ -69,14 +69,14 @@ Amounts come from settings (`systems.md`). Every function is `@transaction.atomi
 changed = PointRequest.objects.filter(pk=point_request.pk, status="pending").update(
     status="approved", reviewed_by=by, reviewed_at=timezone.now(), admin_note=note)
 if changed != 1:
-    raise AlreadyReviewed
+    raise CannotReview("This request was already reviewed.")
 add_points(point_request.user, point_request.amount, "request")
 ```
 
 Watch for:
 
 - **Signup bonus:** a new user starts at 0. The signup view saves the user and calls `add_points(..., "signup")` in one `atomic()` block. `createsuperuser` gives no bonus, and the balance still matches the history.
-- **Stale users:** services update the database, not the `user` object in memory. A later plain `user.save()` would restore the old balance. Use `update_fields`. This includes the profile form, because `ModelForm.save()` writes every field: call `form.save(commit=False)`, then `user.save(update_fields=["bio", "expertise"])`.
+- **Stale users:** services update the database, not the `user` object in memory. `User.save()` therefore never writes `balance` or `reputation` for an existing user. Call `refresh_from_db()` to see the new balance.
 - **Accepting twice:** update with `is_accepted=False` in the filter. If a different solution was accepted at the same moment, the constraint raises `IntegrityError`; catch it outside the `atomic()` block and show "already accepted".
 
 ## Routes
@@ -120,54 +120,12 @@ Names are `app:name`. "Owner" means a non-owner gets a 404.
 
 ### `assistant/gemini.py`
 
-The only file that imports `google.genai`. The request arguments, timeout unit, response shape and errors below were tested with `google-genai` 3.12.0 against a fake local server. **The real API and model have not been called yet**, so test them in Phase 1.
+The only file that imports `google.genai`. `ask(history)` returns `(text, steps)`, or raises `AIBusy` for a rate limit and `AIError` for everything else. Reasons behind the code:
 
-```python
-import logging
-
-from django.conf import settings
-from google import genai
-from google.genai import types
-
-logger = logging.getLogger(__name__)
-
-SYSTEM_PROMPT = """..."""  # copy from plan section 7.2
-
-class AIError(Exception):
-    """The assistant could not reply."""
-
-class AIBusy(AIError):
-    """Gemini rate limit (429)."""
-
-def ask(history):
-    """Return (text, steps) or raise AIError."""
-    try:
-        client = genai.Client(
-            api_key=settings.GEMINI_API_KEY,
-            # The SDK makes 5 attempts by default, which would block our only worker.
-            http_options=types.HttpOptions(
-                retry_options=types.HttpRetryOptions(attempts=1)
-            ),
-        )
-        reply = client.interactions.create(
-            model=settings.GEMINI_MODEL,
-            system_instruction=SYSTEM_PROMPT,
-            input=history,
-            store=False,
-            generation_config={"max_output_tokens": settings.AI_MAX_OUTPUT_TOKENS},
-            timeout=settings.AI_TIMEOUT_SECONDS,  # seconds here, but ms in HttpOptions
-        )
-        text = reply.output_text
-        steps = [step.model_dump(mode="json") for step in reply.steps]
-    except Exception as exc:  # any failure here must lead to a clear message or a refund
-        logger.warning("Gemini call failed: %s", type(exc).__name__)
-        if getattr(exc, "status_code", None) == 429:
-            raise AIBusy from exc
-        raise AIError from exc
-    if not text:
-        raise AIError("empty reply")
-    return text, steps
-```
+- **Retries are off** (`attempts=1`). The SDK makes 5 attempts by default, which would block the only worker.
+- **`timeout` is in seconds** on `interactions.create`, but in milliseconds in `HttpOptions`.
+- **`max_output_tokens` includes hidden thinking tokens.** The plan's 1,500 could leave no room for the answer, so the limit is 4,000 with `thinking_level` set to `low`. A cut-off reply gets a note telling the user to ask it to continue.
+- **Only the error's type is logged**, because its text could contain chat or the key.
 
 Interactions errors are **not** subclasses of `google.genai.errors.APIError`, and their classes live in a private module. That is why this checks `status_code` instead of importing them.
 
@@ -185,26 +143,16 @@ Interactions errors are **not** subclasses of `google.genai.errors.APIError`, an
 - **Failure later:** no refund and nothing saved. The session stays active and the text stays in the form.
 - If the server dies during the first call, the session stays active and empty. The user can open it and send again, and the same refund rule applies.
 - After the 20th user message is answered, the session ends automatically.
+- "End session" is hidden until the first reply, because ending an unanswered session would lose the points.
 - Check status, message count and length on the server, not only in the browser.
 
 ### Showing replies
 
-`text` is stored as Markdown and cleaned each time it is shown, by a template filter in `assistant/templatetags/`:
+`text` is stored as Markdown. The `ai_markdown` filter in `assistant/templatetags/ai_markdown.py` converts it to HTML and cleans it with `nh3` each time it is shown. It must:
 
-```python
-ATTRIBUTES = {tag: set(names) for tag, names in nh3.ALLOWED_ATTRIBUTES.items()}
-ATTRIBUTES.setdefault("code", set()).add("class")  # nh3 drops language-* otherwise
-
-@register.filter
-def ai_markdown(text):
-    html = markdown.markdown(text, extensions=["fenced_code", "tables"])
-    return mark_safe(nh3.clean(
-        html,
-        tags=nh3.ALLOWED_TAGS - {"img"},  # no remote images
-        attributes=ATTRIBUTES,
-        url_schemes={"http", "https", "mailto"},
-    ))
-```
+- keep the `class` on `<code>`, which `nh3` removes by default, or highlighting breaks
+- remove images, so a reply can't load anything from another site
+- allow only `http`, `https` and `mailto` links
 
 Use it only on assistant messages. User messages are escaped normally.
 
@@ -219,7 +167,7 @@ Use it only on assistant messages. User messages are escaped normally.
 | Listing | All | "Close selected listings" action. Sets `posted_by` automatically |
 | PointRequest | View, change | All fields read-only. Approve and reject actions call the services for each row |
 | PointTransaction | View | Nobody can add, change or delete, including superusers |
-| ChatSession | View | No message text |
+| ChatSession | View | No message text or title, because the title is the start of the chat |
 | Note | Not registered | The plan promises nobody else can open notes |
 
 Moderators don't get "change user", because it would let them reset an administrator's password.

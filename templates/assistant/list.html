@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}AI assistant{% endblock %}
+{% block content %}
+<h1>AI assistant</h1>
+<p class="prose">Ask about programming, software tools, databases and computer science. The assistant is a guide and can be wrong, so test what it tells you.</p>
+<p>A session costs <strong>{{ cost }} points</strong> and includes up to {{ max_messages }} messages. You have <strong>{{ user.balance }} points</strong>.</p>
+
+<h2 class="mt-5">Start a session</h2>
+{% if not can_start %}
+  <div class="alert alert-warning" role="status">You need {{ cost }} points to start a session. You have {{ user.balance }}. <a href="{% url 'points:request' %}">Request points</a></div>
+{% endif %}
+{# The chat page can show this page too, so the form needs its own address. #}
+<form method="post" action="{% url 'assistant:list' %}">
+  {% csrf_token %}
+  {% include "includes/form.html" %}
+  <button class="btn btn-primary" data-busy="Waiting for a reply…"{% if not can_start %} disabled{% endif %}>Start session ({{ cost }} points)</button>
+</form>
+
+<h2 class="mt-5">Your sessions</h2>
+{% if page_obj %}
+<ul class="rows">
+  {% for session in page_obj %}
+    <li>
+      <a href="{{ session.get_absolute_url }}">{{ session.title }}</a>
+      <span class="tag{% if session.status == 'active' %} tag-accepted{% elif session.status == 'failed' %} tag-danger{% endif %}">{{ session.get_status_display }}</span>
+      <div class="meta">{{ session.created_at|date:"j M Y, H:i" }} · {% if session.status == 'failed' %}{{ session.cost }} points returned{% else %}{{ session.cost }} points{% endif %}</div>
+    </li>
+  {% endfor %}
+</ul>
+{# Page links are relative, so they only work on the list's own address. #}
+{% if request.resolver_match.url_name == "list" %}{% include "includes/pagination.html" %}{% endif %}
+{% else %}<p class="meta">No sessions yet. Ask your first question above.</p>{% endif %}
+{% endblock %}

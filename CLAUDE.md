@@ -4,7 +4,7 @@ Q&A web app for developers: post questions with code, earn points for accepted s
 
 **Stack:** Python, Django 5.2 LTS, SQLite, Django templates, Bootstrap 5, plain JavaScript, Google Gemini API. One developer, free tiers only.
 
-**Status:** planning docs only, no code yet. Next: Phase 0 (learning and setup), then Phase 1. Update this line when a phase is finished.
+**Status:** version 1 is built and tested. Not deployed yet; the steps are in `systems.md`.
 
 ## Where to look
 
@@ -20,13 +20,16 @@ The plan owns scope. The other docs own the details and fill gaps in the plan. I
 
 ## Commands
 
-This folder is the project root: use `django-admin startproject config .` (with the dot), not a nested `techhelper/` folder. These work once Phase 1 has created the project:
+This folder is the project root.
 
 ```powershell
 python -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
+copy .env.example .env                # then fill in SECRET_KEY and GEMINI_API_KEY
 python manage.py migrate
+python manage.py setup_staff_group    # permissions for staff accounts
+python manage.py seed_demo            # optional sample data, DEBUG only
 python manage.py runserver
 python manage.py test                 # everything
 python manage.py test points          # one app
@@ -38,7 +41,7 @@ python manage.py check --deploy
 
 1. **The custom `User` model exists before the first `migrate`.**
 2. **Points change only in `points/services.py`.** Every change writes a `PointTransaction` in the same transaction, so a user's balance always equals the sum of their rows.
-3. **Never save a stale user.** Use `save(update_fields=[...])` on `User`, and `refresh_from_db()` after a service call if you need the new balance.
+3. **`User.save()` never writes points for an existing user**, so an old copy can't undo a newer balance. Don't bypass it. Call `refresh_from_db()` after a service call if you need the new balance.
 4. **Gemini is called only in `assistant/gemini.py`, and never inside a database transaction.** Keep `ATOMIC_REQUESTS` off.
 5. **Private objects are fetched by owner:** `get_object_or_404(Note, pk=pk, owner=request.user)`. Someone else's object is a 404.
 6. **Anything that changes data is POST only, with `{% csrf_token %}`.**

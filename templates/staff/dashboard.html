@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Staff{% endblock %}
+{% block content %}
+<h1 class="mb-3">Staff dashboard</h1>
+
+<div class="row g-3">
+  <div class="col-6 col-lg-3"><div class="panel h-100"><div class="meta">Total users</div><div class="fs-3">{{ user_count }}</div></div></div>
+  <div class="col-6 col-lg-3"><div class="panel h-100"><div class="meta">Questions, last 7 days</div><div class="fs-3">{{ question_count }}</div></div></div>
+  <div class="col-6 col-lg-3"><div class="panel h-100"><div class="meta">AI sessions, last 7 days</div><div class="fs-3">{{ session_count }}</div></div></div>
+  <div class="col-6 col-lg-3"><div class="panel h-100"><div class="meta">Pending requests</div><div class="fs-3">{{ pending|length }}</div></div></div>
+</div>
+
+<h2 class="mt-5">Pending point requests</h2>
+{% if pending %}
+<ul class="rows">
+  {% for item in pending %}
+    <li class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+      <div>
+        <a href="{% url 'accounts:profile' item.user.username %}">{{ item.user.username }}</a> asks for <strong>{{ item.amount }} points</strong>
+        <div class="meta">{{ item.created_at|date:"j M Y" }}</div>
+        <div class="prose">{{ item.reason|linebreaksbr }}</div>
+      </div>
+      {% if item.user == user %}
+        <p class="meta mb-0">This is your request. Another staff member must review it.</p>
+      {% else %}
+        <div class="d-flex gap-2">
+          <form method="post" action="{% url 'staff_approve' item.pk %}">
+            {% csrf_token %}
+            <button class="btn btn-sm btn-primary" data-busy="Approving…">Approve<span class="visually-hidden"> request from {{ item.user.username }}</span></button>
+          </form>
+          <form method="post" action="{% url 'staff_reject' item.pk %}">
+            {% csrf_token %}
+            <button class="btn btn-sm btn-outline-secondary" data-busy="Rejecting…">Reject<span class="visually-hidden"> request from {{ item.user.username }}</span></button>
+          </form>
+        </div>
+      {% endif %}
+    </li>
+  {% endfor %}
+</ul>
+{% else %}
+  {% include "includes/empty.html" with text="No pending requests." only %}
+{% endif %}
+
+<h2 class="mt-5">Manage</h2>
+{# Being staff opens the admin, but each page there also needs its own permission. #}
+<ul class="rows">
+  {% if perms.accounts.view_user %}<li><a href="{% url 'admin:accounts_user_changelist' %}">Users</a> <div class="meta">Search, block and unblock</div></li>{% endif %}
+  {% if perms.questions.view_question %}<li><a href="{% url 'admin:questions_question_changelist' %}">Questions</a> <div class="meta">Search and delete</div></li>{% endif %}
+  {% if perms.questions.view_solution %}<li><a href="{% url 'admin:questions_solution_changelist' %}">Solutions</a> <div class="meta">Search and delete</div></li>{% endif %}
+  {% if perms.listings.view_listing %}<li><a href="{% url 'admin:listings_listing_changelist' %}">Listings</a> <div class="meta">Post, edit and close</div></li>{% endif %}
+  {% if perms.points.view_pointrequest %}<li><a href="{% url 'admin:points_pointrequest_changelist' %}">Point requests</a> <div class="meta">All requests, including reviewed ones</div></li>{% endif %}
+  {% if perms.points.view_pointtransaction %}<li><a href="{% url 'admin:points_pointtransaction_changelist' %}">Points history</a> <div class="meta">Read-only</div></li>{% endif %}
+  {% if perms.assistant.view_chatsession %}<li><a href="{% url 'admin:assistant_chatsession_changelist' %}">AI sessions</a> <div class="meta">Details only, no messages</div></li>{% endif %}
+  <li><a href="{% url 'admin:index' %}">Admin home</a></li>
+</ul>
+{% endblock %}

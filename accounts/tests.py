@@ -47,3 +47,12 @@ class AccountTests(TestCase):
         self.signup()
         User.objects.update(is_active=False)
         self.assertEqual(self.client.get(reverse("accounts:edit")).status_code, 302)
+
+    def test_saving_an_out_of_date_user_keeps_new_points(self):
+        self.signup()
+        old = User.objects.get(username="ada")
+        User.objects.update(balance=150, reputation=25)
+        old.bio = "Changed"
+        old.save()
+        user = User.objects.get(username="ada")
+        self.assertEqual((user.bio, user.balance, user.reputation), ("Changed", 150, 25))

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{% if note %}Edit note{% else %}New note{% endif %}{% endblock %}
+{% block content %}
+<div class="narrow">
+  <h1>{% if note %}Edit note{% else %}New note{% endif %}</h1>
+  <form method="post">
+    {% csrf_token %}
+    {% include "includes/form.html" %}
+    <div class="d-flex flex-wrap gap-2">
+      <button class="btn btn-primary" data-busy="Saving…">Save note</button>
+      <a class="btn btn-outline-secondary" href="{% url 'notes:list' %}">Cancel</a>
+      {% if note %}<a class="btn btn-outline-danger ms-auto" href="{% url 'notes:delete' note.pk %}">Delete note</a>{% endif %}
+    </div>
+  </form>
+</div>
+{% endblock %}

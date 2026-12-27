@@ -25,6 +25,18 @@ class Language(models.TextChoices):
     PLAIN = "plain", "Other"
 
 
+class QuestionQuerySet(models.QuerySet):
+    def with_status(self):
+        """Add what a question row shows, so a list doesn't run extra queries per row."""
+        accepted = Solution.objects.filter(question=models.OuterRef("pk"), is_accepted=True)
+        return (
+            self.select_related("author")
+            .annotate(solution_count=models.Count("solutions"), is_solved=models.Exists(accepted))
+            # Django ignores Meta.ordering when a query counts related rows.
+            .order_by("-created_at", "-pk")
+        )
+
+
 class Question(models.Model):
     author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="questions")
     title = models.CharField(max_length=200)
@@ -33,6 +45,8 @@ class Question(models.Model):
     code = models.TextField("source code", max_length=30_000, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    objects = QuestionQuerySet.as_manager()
 
     class Meta:
         ordering = ["-created_at", "-pk"]

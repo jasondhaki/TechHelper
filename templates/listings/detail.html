@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}{{ listing.title }}{% endblock %}
+{% block content %}
+<h1 class="mb-1 text-break">{{ listing.title }}</h1>
+<p class="text-break">
+  <span class="tag">{{ listing.get_kind_display }}</span>
+  <span class="meta">{{ listing.company }} · {{ listing.location }} · Posted {{ listing.created_at|date:"j M Y" }}</span>
+</p>
+{% if listing.deadline %}<p><strong>Apply by {{ listing.deadline|date:"j M Y" }}</strong></p>{% endif %}
+<div class="prose">{{ listing.description|linebreaks }}</div>
+<div class="d-flex flex-wrap gap-2">
+  <a class="btn btn-primary" href="{{ listing.apply_url }}" rel="noopener noreferrer nofollow">Apply on company site</a>
+  <a class="btn btn-outline-secondary" href="{% url 'listings:list' %}">All listings</a>
+</div>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Points{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+  <div>
+    <h1 class="mb-1">Points</h1>
+    <p class="mb-0"><strong>{{ user.balance }}</strong> points to spend · <strong>{{ user.reputation }}</strong> reputation</p>
+    <p class="meta mb-0">Reputation comes from accepted solutions. Spending points never lowers it.</p>
+  </div>
+  {% if not pending %}<a class="btn btn-primary" href="{% url 'points:request' %}">Request points</a>{% endif %}
+</div>
+{% if pending %}
+<p class="panel"><span class="tag tag-pending">Pending</span> You asked for {{ pending.amount }} points on {{ pending.created_at|date:"j M Y" }}. <a href="{% url 'points:request' %}">View request</a></p>
+{% elif latest_request.status == "rejected" %}
+<p class="panel"><span class="tag tag-danger">Rejected</span> Your request for {{ latest_request.amount }} points on {{ latest_request.created_at|date:"j M Y" }} was not approved.{% if latest_request.admin_note %} Staff note: {{ latest_request.admin_note }}{% endif %}</p>
+{% endif %}
+<h2>History</h2>
+{% if page_obj.object_list %}
+<ul class="rows">
+  {% for row in page_obj %}
+    <li class="d-flex justify-content-between gap-3">
+      <div>
+        {{ row.get_kind_display }}{% if row.solution %}: <a href="{{ row.solution.get_absolute_url }}">{{ row.note|default:"View solution" }}</a>{% elif row.note %}: {{ row.note }}{% endif %}
+        <div class="meta">{{ row.created_at|date:"j M Y" }}</div>
+      </div>
+      <div class="amount {% if row.amount > 0 %}amount-plus{% else %}amount-minus{% endif %}">{{ row.amount|stringformat:"+d" }}</div>
+    </li>
+  {% endfor %}
+</ul>
+{% include "includes/pagination.html" %}
+{% else %}
+{% url 'questions:list' as questions_url %}
+{% include "includes/empty.html" with text="No points history yet. Earn points when your solution is accepted." url=questions_url action="Find a question to answer" only %}
+{% endif %}
+{% endblock %}

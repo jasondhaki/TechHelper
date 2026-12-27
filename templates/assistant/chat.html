@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% load ai_markdown %}
+{% block title %}{{ session.title }}{% endblock %}
+{% block content %}
+<p class="mb-2"><a href="{% url 'assistant:list' %}">All sessions</a></p>
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+  <div>
+    <h1 class="mb-1 text-break">{{ session.title }}</h1>
+    <p class="meta mb-0">
+      <span class="tag{% if session.status == 'active' %} tag-accepted{% elif session.status == 'failed' %} tag-danger{% endif %}">{{ session.get_status_display }}</span>
+      Started {{ session.created_at|date:"j M Y, H:i" }}
+    </p>
+  </div>
+  {# Ending an unanswered session would lose the points, so the button waits for a reply. #}
+  {% if session.status == 'active' and chat_messages %}
+    <form method="post" action="{% url 'assistant:end' session.pk %}">{% csrf_token %}<button class="btn btn-outline-secondary" data-busy="Ending…">End session</button></form>
+  {% endif %}
+</div>
+
+{% for message in chat_messages %}
+  <article class="panel mb-3"{% if forloop.last %} id="latest"{% endif %}>
+    <h2 class="meta mb-2">{{ message.get_role_display }}</h2>
+    {% if message.role == 'assistant' %}
+      <div class="chat-text">{{ message.text|ai_markdown }}</div>
+    {% else %}
+      <div class="user-text">{{ message.text }}</div>
+    {% endif %}
+  </article>
+{% endfor %}
+
+{% if session.status == 'active' %}
+  {% if not chat_messages %}<p>This session has no reply yet. Send your message again. You won't be charged twice.</p>{% endif %}
+  <p class="meta">{{ messages_left }} message{{ messages_left|pluralize }} left. The assistant is a guide and can be wrong.</p>
+  {# The address keeps the form, and any error, in view after the page reloads. #}
+  <form method="post" action="#send" id="send">
+    {% csrf_token %}
+    {% include "includes/form.html" %}
+    <button class="btn btn-primary" data-busy="Waiting for a reply…">Send message</button>
+  </form>
+{% else %}
+  <div class="empty-state">
+    <p class="mb-2">
+      {% if session.status == 'failed' %}The assistant couldn't reply, so this session was closed and your {{ session.cost }} points were returned.
+      {% elif messages_left == 0 %}{{ limit_reached }}
+      {% else %}This session has ended. Start a new one to continue.{% endif %}
+    </p>
+    <a class="btn btn-outline-secondary" href="{% url 'assistant:list' %}">Start a new session</a>
+  </div>
+{% endif %}
+{% endblock %}

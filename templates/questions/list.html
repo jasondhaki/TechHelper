@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Questions{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="mb-0">Questions</h1>
+  <a class="btn btn-primary" href="{% url 'questions:create' %}">Ask a question</a>
+</div>
+<form method="get" role="search" class="row g-2 align-items-end mb-3">
+  <div class="col-12 col-md">
+    <label class="form-label" for="q">Search titles and details</label>
+    <input class="form-control" type="search" id="q" name="q" value="{{ q }}" maxlength="200">
+  </div>
+  <div class="col-8 col-md-3">
+    <label class="form-label" for="language">Language</label>
+    <select class="form-select" id="language" name="language">
+      <option value="">All languages</option>
+      {% for value, label in languages %}
+        <option value="{{ value }}"{% if value == language %} selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-auto"><button class="btn btn-outline-secondary">Search</button></div>
+</form>
+{% if page_obj.object_list %}
+<ul class="rows">
+  {% for question in page_obj %}{% include "questions/_row.html" %}{% endfor %}
+</ul>
+{% include "includes/pagination.html" %}
+{% elif q or language %}
+{% url 'questions:list' as list_url %}
+{% include "includes/empty.html" with text="No questions match." url=list_url action="Clear the filters" only %}
+{% else %}
+{% url 'questions:create' as create_url %}
+{% include "includes/empty.html" with text="No questions yet." url=create_url action="Ask the first one" only %}
+{% endif %}
+{% endblock %}

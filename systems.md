@@ -45,7 +45,7 @@ sequenceDiagram
 | `Markdown` | AI replies to HTML |
 | `nh3` | Cleans that HTML |
 
-The plan didn't name `python-dotenv` or `Markdown`; they are the simplest fit. Pin exact versions in `requirements.txt`. Django 5.2 needs Python 3.10 or later, so check which versions PythonAnywhere offers and use the same one locally.
+The plan didn't name `python-dotenv` or `Markdown`; they are the simplest fit. Pin exact versions in `requirements.txt`. Django 5.2 needs Python 3.10 or later, and PythonAnywhere's newest system image offers up to 3.13 (checked December 2026).
 
 ## Environment variables
 
@@ -57,7 +57,7 @@ The plan didn't name `python-dotenv` or `Markdown`; they are the simplest fit. P
 | `DEBUG` | `True` | `False` (also the default if missing) |
 | `ALLOWED_HOSTS` | `localhost,127.0.0.1` | `<username>.pythonanywhere.com` |
 | `GEMINI_API_KEY` | From AI Studio | Same or separate |
-| `GEMINI_MODEL` | A current free Flash or Flash-Lite model | Same |
+| `GEMINI_MODEL` | `gemini-3.5-flash-lite` (stable with a free tier in December 2026; `gemini-3.8-flash` timed out after 30 s in testing) | Same |
 
 `DEBUG` is text in the environment, and `bool("False")` is `True`. Compare it: `os.environ.get("DEBUG", "False") == "True"`.
 
@@ -73,7 +73,8 @@ MAX_POINT_REQUEST = 200
 
 AI_MAX_MESSAGES = 20
 AI_MAX_MESSAGE_CHARS = 4000
-AI_MAX_OUTPUT_TOKENS = 1500
+AI_MAX_OUTPUT_TOKENS = 4000  # includes hidden thinking tokens
+AI_THINKING_LEVEL = "low"
 AI_TIMEOUT_SECONDS = 30
 
 DATABASES = {
@@ -103,7 +104,7 @@ DATABASES = {
 7. Make one real Gemini call from the server. Free accounts reach only approved sites, so do this in Phase 1.
 8. Sign up through the live form. If it returns a CSRF 403, check PythonAnywhere's guidance on `CSRF_TRUSTED_ORIGINS` and `SECURE_PROXY_SSL_HEADER`.
 
-In step 7, include a long coding question. Some Gemini models may count their thinking towards `max_output_tokens`, which could leave the reply empty (treated as a failure) or cut short. If so, raise `AI_MAX_OUTPUT_TOKENS` or lower the model's thinking setting.
+In step 7, include a long coding question. Thinking tokens count towards `max_output_tokens`. If replies are often cut short, raise `AI_MAX_OUTPUT_TOKENS`.
 
 Load `.env` by its full path (`BASE_DIR / ".env"`), because the web app doesn't start in the project folder.
 

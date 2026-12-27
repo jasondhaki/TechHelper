@@ -81,6 +81,8 @@ Setting `--bs-primary` alone does not recolour buttons, because Bootstrap's comp
 }
 ```
 
+**Code highlighting:** Prism's default colours are too light, so `site.css` replaces them with darker ones that pass 4.5:1 on white.
+
 ## Type
 
 System fonts, so nothing extra is downloaded.

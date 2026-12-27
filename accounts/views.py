@@ -21,7 +21,6 @@ def signup(request):
         with transaction.atomic():
             user = form.save()
             add_points(user, settings.SIGNUP_BONUS, PointTransaction.Kind.SIGNUP)
-        # login() saves last_login with update_fields, so it can't undo the bonus.
         login(request, user)
         messages.success(request, f"Welcome! You have {settings.SIGNUP_BONUS} points to start with.")
         return redirect("home")
@@ -42,9 +41,7 @@ def profile(request, username):
 def edit(request):
     form = ProfileForm(request.POST or None, instance=request.user)
     if request.method == "POST" and form.is_valid():
-        user = form.save(commit=False)
-        # A plain save() would also write the old balance back.
-        user.save(update_fields=["bio", "expertise"])
+        user = form.save()
         messages.success(request, "Profile saved.")
         return redirect(user)
     return render(request, "accounts/edit.html", {"form": form})

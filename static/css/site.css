@@ -98,10 +98,25 @@ pre, code, textarea.code-input {
 .chat-text table { display: block; overflow-x: auto; }
 .chat-text th, .chat-text td { border: 1px solid var(--th-line); padding: 0.25rem 0.5rem; }
 
-/* Forms: Django sets aria-invalid on fields with errors */
+/* Chat messages typed by the user keep their line breaks */
+.user-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Forms */
+.form-control, .form-select { background-color: var(--th-surface); }
+/* Django sets aria-invalid on fields with errors */
 [aria-invalid="true"] { border-color: var(--th-danger); }
 .field-error { color: var(--th-danger); font-size: 0.875rem; margin-top: 0.25rem; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }
+
+/* Syntax colours: Prism's defaults are too light to read comfortably (below 4.5:1) */
+.token.comment, .token.prolog, .token.doctype, .token.cdata { color: #556070; }
+.token.punctuation, .token.operator, .token.entity, .token.url { color: #4A5563; background: none; }
+.token.keyword, .token.atrule, .token.attr-value { color: #1F5FBF; }
+.token.function, .token.class-name { color: #A3283A; }
+.token.string, .token.char, .token.selector, .token.attr-name, .token.builtin, .token.inserted { color: #1B6E44; }
+.token.property, .token.tag, .token.boolean, .token.number, .token.constant, .token.symbol, .token.deleted { color: #8E2A7E; }
+.token.regex, .token.important, .token.variable { color: #8A5200; }
+:not(pre) > code { color: #A3283A; }

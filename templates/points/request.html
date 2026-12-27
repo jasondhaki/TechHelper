@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Request points{% endblock %}
+{% block content %}
+<div class="narrow">
+  <h1>Request points</h1>
+  {% if pending %}
+    <p>You can have one pending request at a time. Your balance changes if it is approved.</p>
+    <div class="panel">
+      <p class="mb-1"><strong>{{ pending.amount }} points</strong> <span class="tag tag-pending">Pending</span></p>
+      <div>{{ pending.reason|linebreaks }}</div>
+      <div class="meta">Sent {{ pending.created_at|date:"j M Y" }}</div>
+    </div>
+    <a class="btn btn-outline-secondary mt-3" href="{% url 'points:history' %}">Back to points</a>
+  {% else %}
+    <p>You have {{ user.balance }} points.</p>
+    <form method="post">
+      {% csrf_token %}
+      {% include "includes/form.html" %}
+      <button class="btn btn-primary" data-busy="Sending…">Send request</button>
+      <a class="btn btn-outline-secondary" href="{% url 'points:history' %}">Cancel</a>
+    </form>
+  {% endif %}
+</div>
+{% endblock %}

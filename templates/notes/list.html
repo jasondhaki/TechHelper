@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Notes{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+  <div>
+    <h1 class="mb-1">Notes</h1>
+    <p class="meta mb-0">Only you can open these pages.</p>
+  </div>
+  {% if page_obj.object_list %}<a class="btn btn-primary" href="{% url 'notes:create' %}">New note</a>{% endif %}
+</div>
+{% if page_obj.object_list %}
+<ul class="rows">
+  {% for note in page_obj %}
+    <li>
+      <a href="{% url 'notes:edit' note.pk %}">{{ note.title }}</a>
+      <div class="meta">Updated {{ note.updated_at|date:"j M Y" }}</div>
+    </li>
+  {% endfor %}
+</ul>
+{% include "includes/pagination.html" %}
+{% else %}
+{% url 'notes:create' as create_url %}
+{% include "includes/empty.html" with text="No notes yet." url=create_url action="Write one" only %}
+{% endif %}
+{% endblock %}

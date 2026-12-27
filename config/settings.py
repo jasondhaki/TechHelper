@@ -1,6 +1,7 @@
 """Django settings. Secrets come from .env; see .env.example and systems.md."""
 
 import os
+import sys
 from pathlib import Path
 
 from django.contrib.messages import constants as message_levels
@@ -74,6 +75,9 @@ AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
+if sys.argv[1:2] == ["test"]:
+    # Real password hashing is slow on purpose. Tests don't need that.
+    PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
 LOGIN_URL = "accounts:login"
 LOGIN_REDIRECT_URL = "home"
 LOGOUT_REDIRECT_URL = "home"
