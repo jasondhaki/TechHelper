@@ -87,7 +87,7 @@ To make your own administrator, run `python manage.py createsuperuser`. To make 
 python manage.py test
 ```
 
-There are 139 tests. They use a fake AI reply, so they work offline and don't use your Gemini quota.
+There are 140 tests. They use a fake AI reply, so they work offline and don't use your Gemini quota.
 
 ## How it works
 
