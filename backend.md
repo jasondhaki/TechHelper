@@ -114,7 +114,7 @@ Names are `app:name`. "Owner" means a non-owner gets a 404.
 - Listings show only if `is_active` and the deadline is empty or not past. Filter with `?kind=job` or `?kind=internship`.
 - Editing someone else's question or solution returns 403, because it is public. Notes and chats return 404, so their existence stays private.
 - Delete pages use GET to confirm and POST to delete.
-- Staff views use `@login_required` plus an `is_staff` check that returns 403.
+- Staff views use `@login_required` plus an `is_staff` check that returns 403. Seeing, approving or rejecting point requests on `/staff/` also needs the `points.change_pointrequest` permission, as in the admin.
 
 ## AI assistant
 

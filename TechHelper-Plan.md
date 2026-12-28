@@ -280,65 +280,65 @@ Finish each phase, commit it, and pass its check before moving on.
 
 ### Phase 1: Foundation and accounts (about 9 hours)
 
-- [ ] Create the project and GitHub repo; add `.gitignore` before the first commit
-- [ ] Install Django 5.2 LTS and load secrets from `.env`
-- [ ] Create the custom `User` model, then run the first migration
-- [ ] Build `base.html` with Bootstrap 5 and a navbar
-- [ ] Build signup, login, logout and profile
+- [x] Create the project and GitHub repo; add `.gitignore` before the first commit
+- [x] Install Django 5.2 LTS and load secrets from `.env`
+- [x] Create the custom `User` model, then run the first migration
+- [x] Build `base.html` with Bootstrap 5 and a navbar
+- [x] Build signup, login, logout and profile
 - [ ] **Deploy this small version now** and make one test Gemini call from the server
 
 **Check:** a friend can sign up on the live link.
 
 ### Phase 2: Questions and solutions (about 13 hours)
 
-- [ ] Question model, form, list, detail, edit, delete
-- [ ] Code highlighting and a "Copy code" button
-- [ ] Search, language filter and pagination
-- [ ] Solutions on the question page
-- [ ] Permission checks for editing and deleting
+- [x] Question model, form, list, detail, edit, delete
+- [x] Code highlighting and a "Copy code" button
+- [x] Search, language filter and pagination
+- [x] Solutions on the question page
+- [x] Permission checks for editing and deleting
 
 **Check:** user B can't edit user A's question, even by typing the URL.
 
 ### Phase 3: Points (about 10 hours)
 
-- [ ] Points history model and `services.py`
-- [ ] Signup bonus and accepted-solution reward
-- [ ] Points history page
-- [ ] Point request form
-- [ ] Tests for every points rule
+- [x] Points history model and `services.py`
+- [x] Signup bonus and accepted-solution reward
+- [x] Points history page
+- [x] Point request form
+- [x] Tests for every points rule
 
 **Check:** each user's balance equals the sum of their history rows.
 
 ### Phase 4: Notes and listings (about 6 hours)
 
-- [ ] Private notes
-- [ ] Listings with a job or internship filter, hidden after the deadline
+- [x] Private notes
+- [x] Listings with a job or internship filter, hidden after the deadline
 
 **Check:** opening another user's note returns a 404 page.
 
 ### Phase 5: Admin side (about 6 hours)
 
 - [ ] Customised admin for every model
-- [ ] Approve and reject actions
-- [ ] Staff dashboard
+- [x] Approve and reject actions
+- [x] Staff dashboard
 
 **Check:** approving the same request twice adds points only once.
 
 ### Phase 6: AI assistant (about 11 hours)
 
-- [ ] `gemini.py`, tested alone first
-- [ ] Start session, chat page, end session, history
-- [ ] Refund when the first reply fails
-- [ ] Message limits and error messages
+- [x] `gemini.py`, tested alone first
+- [x] Start session, chat page, end session, history
+- [x] Refund when the first reply fails
+- [x] Message limits and error messages
 - [ ] The 20-prompt test
 
 **Check:** with a wrong API key, the user sees a clear message and gets the points back.
 
 ### Phase 7: Polish and release (about 6 hours)
 
-- [ ] Phone layout, empty pages, 404 and 500 pages
-- [ ] Sample data command: `python manage.py seed_demo`
-- [ ] README with screenshots, ERD, setup steps and known limits
+- [x] Phone layout, empty pages, 404 and 500 pages
+- [x] Sample data command: `python manage.py seed_demo`
+- [x] README with screenshots, ERD, setup steps and known limits
 - [ ] Final deployment and a 2-minute demo recording
 
 **Check:** someone can run the project from the README without asking you anything.
@@ -365,14 +365,14 @@ Replace the Gemini call with a fake one in tests, so they run offline and don't 
 
 ## 11. Security checklist
 
-- [ ] The secret key and Gemini key are only in `.env`, and never in any commit
+- [x] The secret key and Gemini key are only in `.env`, and never in any commit
 - [ ] `DEBUG = False` and a correct `ALLOWED_HOSTS` on the live site
-- [ ] Every form has `{% csrf_token %}`
-- [ ] Actions that change data accept POST only
-- [ ] Private pages use `@login_required` **and** check the owner
-- [ ] No `|safe` on user content
-- [ ] `apply_url` accepts only `http` and `https`
-- [ ] `python manage.py check --deploy` has been run and reviewed
+- [x] Every form has `{% csrf_token %}`
+- [x] Actions that change data accept POST only
+- [x] Private pages use `@login_required` **and** check the owner
+- [x] No `|safe` on user content
+- [x] `apply_url` accepts only `http` and `https`
+- [x] `python manage.py check --deploy` has been run and reviewed
 
 ---
 

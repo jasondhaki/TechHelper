@@ -10,6 +10,7 @@
   <div class="col-6 col-lg-3"><div class="panel h-100"><div class="meta">Pending requests</div><div class="fs-3">{{ pending|length }}</div></div></div>
 </div>
 
+{% if perms.points.change_pointrequest %}
 <h2 class="mt-5">Pending point requests</h2>
 {% if pending %}
 <ul class="rows">
@@ -39,6 +40,7 @@
 </ul>
 {% else %}
   {% include "includes/empty.html" with text="No pending requests." only %}
+{% endif %}
 {% endif %}
 
 <h2 class="mt-5">Manage</h2>

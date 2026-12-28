@@ -1,4 +1,5 @@
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Permission
 from django.test import TestCase
 from django.urls import reverse
 
@@ -11,6 +12,7 @@ class StaffTests(TestCase):
     def setUp(self):
         self.member = User.objects.create_user("member")
         self.staff = User.objects.create_user("staff", is_staff=True)
+        self.staff.user_permissions.add(Permission.objects.get(codename="change_pointrequest"))
         self.item = PointRequest.objects.create(user=self.member, amount=80, reason="<b>Learning</b>")
         self.approve_url = reverse("staff_approve", args=[self.item.pk])
         self.reject_url = reverse("staff_reject", args=[self.item.pk])
@@ -28,6 +30,18 @@ class StaffTests(TestCase):
         self.assertEqual(self.client.post(self.reject_url).status_code, 403)
         self.item.refresh_from_db()
         self.assertEqual(self.item.status, "pending")
+
+    def test_staff_without_the_permission_cannot_review(self):
+        self.client.force_login(User.objects.create_user("helper", is_staff=True))
+        page = self.client.get(reverse("staff"))
+        self.assertEqual(page.status_code, 200)
+        self.assertNotContains(page, "Learning")
+        self.assertNotContains(page, self.approve_url)
+        self.assertEqual(self.client.post(self.approve_url).status_code, 403)
+        self.assertEqual(self.client.post(self.reject_url).status_code, 403)
+        self.item.refresh_from_db()
+        self.assertEqual(self.item.status, "pending")
+        self.assertEqual(self.balance(self.member), 0)
 
     def test_get_is_not_allowed(self):
         self.client.force_login(self.staff)

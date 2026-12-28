@@ -28,6 +28,13 @@ def check_staff(user):
         raise PermissionDenied
 
 
+def check_reviewer(user):
+    """Being staff is not enough to give out points. The admin asks for the same permission."""
+    check_staff(user)
+    if not user.has_perm("points.change_pointrequest"):
+        raise PermissionDenied
+
+
 @login_required
 def staff(request):
     check_staff(request.user)
@@ -45,7 +52,7 @@ def staff(request):
 @require_POST
 @login_required
 def staff_approve(request, pk):
-    check_staff(request.user)
+    check_reviewer(request.user)
     point_request = get_object_or_404(PointRequest, pk=pk)
     try:
         approve_request(point_request, request.user)
@@ -59,7 +66,7 @@ def staff_approve(request, pk):
 @require_POST
 @login_required
 def staff_reject(request, pk):
-    check_staff(request.user)
+    check_reviewer(request.user)
     point_request = get_object_or_404(PointRequest, pk=pk)
     try:
         reject_request(point_request, request.user)
