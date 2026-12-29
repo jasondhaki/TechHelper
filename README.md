@@ -20,7 +20,7 @@ Built with **Python, Django 5.2, SQLite, Bootstrap 5 and the Google Gemini API**
 
 | Question and accepted solution | AI assistant |
 |---|---|
-| ![A solved question with highlighted code](docs/screenshots/question.png) | ![A chat that answers a Python question and declines a poem](docs/screenshots/chat.png) |
+| ![A solved question with highlighted code](docs/screenshots/question.png) | ![A chat about lists and tuples in Python](docs/screenshots/chat.png) |
 
 | Staff dashboard | Phone layout |
 |---|---|
