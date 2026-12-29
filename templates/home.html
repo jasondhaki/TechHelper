@@ -1,17 +1,43 @@
 {% extends "base.html" %}
 {% block title %}Home{% endblock %}
+{% block banner %}
+{% if not user.is_authenticated %}
+<div class="banner">
+  <div class="container-lg">
+    <div class="row gy-5 align-items-center">
+      <div class="col-lg-6">
+        <h1>Post the code that’s broken. Get back the fix.</h1>
+        <p class="my-4">Post programming questions with your code and get solutions from other developers. Earn points when your solution is accepted, and spend them on an AI assistant for programming.</p>
+        <div class="d-flex flex-wrap gap-2">
+          <a class="btn btn-lg btn-primary" href="{% url 'accounts:signup' %}">Create an account</a>
+          <a class="btn btn-lg btn-on-dark" href="{% url 'questions:list' %}">Browse questions</a>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <figure class="diff">
+          <figcaption>Example: why does my list keep items from the previous call?</figcaption>
+          <pre tabindex="0"><code><del>- def add_item(item, items=[]):</del><ins style="--line: 0">+ def add_item(item, items=None):</ins><ins style="--line: 1">+     if items is None:</ins><ins style="--line: 2">+         items = []</ins><span class="same">      items.append(item)</span><span class="same">      return items</span></code></pre>
+          <div class="diff-result"><span>Solution accepted</span><strong>+{{ reward }} points to its author</strong></div>
+        </figure>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
 {% block content %}
 {% if user.is_authenticated %}
-<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
-  <h1 class="mb-0">Home</h1>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <h1 class="mb-0">Welcome back, {{ user.username }}</h1>
   <a class="btn btn-primary" href="{% url 'questions:create' %}">Ask a question</a>
 </div>
-{% else %}
-<div class="mb-5">
-  <h1>TechHelper</h1>
-  <p class="prose">Post programming questions with your code and get solutions from other developers. Earn points when your solution is accepted, and spend them on an AI assistant for programming.</p>
-  <a class="btn btn-primary" href="{% url 'accounts:signup' %}">Sign up</a>
-</div>
+<form method="get" action="{% url 'questions:list' %}" role="search" class="mb-5">
+  <label class="form-label" for="q">Search questions</label>
+  <div class="d-flex gap-2">
+    <input class="form-control" type="search" id="q" name="q" maxlength="200">
+    <button class="btn btn-outline-secondary">Search</button>
+  </div>
+</form>
 {% endif %}
 <div class="row gy-5">
   <section class="col-lg-7">

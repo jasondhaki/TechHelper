@@ -2,13 +2,14 @@
 
 How TechHelper looks. Page contents and behaviour are in `frontend.md`.
 
-The plan only says "Bootstrap 5", so **everything here is a proposed default**. Change it freely, but change it here first.
+The plan only says "Bootstrap 5", so **everything here is our own choice**. Change it freely, but change it here first. The exact values live in `static/css/site.css`.
 
 ## Principles
 
-1. **Code is the main content.** Give code blocks width and contrast, and keep everything around them quiet.
-2. **Points are always explained.** Show the cost before an action and the reason after it.
-3. **Use Bootstrap first.** Write custom CSS only when no Bootstrap class does the job. All of it goes in `static/css/site.css`.
+1. **Code is the main content.** All code sits on dark navy panels, like an editor. Everything around it stays light and quiet.
+2. **The idea is broken code becoming fixed code.** The home page banner shows that as a diff, with the points it earned. It is the one bold element, so don't add others.
+3. **Points are always explained.** Show the cost before an action and the reason after it.
+4. **Use Bootstrap first.** Write custom CSS only when no Bootstrap class does the job. All of it goes in `static/css/site.css`.
 
 ## Colour
 
@@ -16,111 +17,66 @@ Light theme only. Dark mode is on the plan's "Later" list.
 
 | Token | Value | Use |
 |---|---|---|
-| `--th-ink` | `#1B2430` | Body text, navbar background |
-| `--th-muted` | `#556070` | Dates, authors, help text |
-| `--th-page` | `#F6F7F9` | Page background |
-| `--th-surface` | `#FFFFFF` | Cards, forms |
-| `--th-line` | `#D9DEE5` | Borders |
-| `--th-primary` | `#1F5FBF` | Links, main button, focus |
-| `--th-primary-dark` | `#184C99` | Hover and pressed |
-| `--th-accepted` | `#1B6E44` | Accepted solution, points gained |
-| `--th-points` | `#8A5200` | Cost, pending, balance on light backgrounds only |
+| `--th-ink` | `#101B33` | Body text, navbar, home banner, code panels |
+| `--th-muted` | `#55617A` | Dates, authors, help text |
+| `--th-page` | `#F3F5FA` | Page background |
+| `--th-surface` | `#FFFFFF` | Panels, rows, forms |
+| `--th-line` | `#D5DBE8` | Borders |
+| `--th-primary` | `#2546E0` | Links, main button, focus, logo |
+| `--th-primary-dark` | `#1B36B5` | Hover and pressed |
+| `--th-accepted` | `#0B6B46` | Accepted or solved, points gained |
+| `--th-points` | `#7A4700` | Pending |
 | `--th-danger` | `#B3261E` | Delete, errors, points spent |
+| `--th-code`, `--th-code-muted`, `--th-code-line` | `#E4EAF8`, `#A3B0CC`, `#2E3D61` | Text, labels and borders on dark navy |
 
-Never use colour alone. Accepted solutions also say "Accepted", and point changes also show `+` or `-`.
+Never use colour alone. Accepted solutions also say "Accepted", point changes also show `+` or `-`, and diff lines start with `+` or `-`.
 
-Setting `--bs-primary` alone does not recolour buttons, because Bootstrap's compiled `.btn-primary` has its own variables:
+Setting `--bs-primary` alone does not recolour buttons, because Bootstrap's compiled `.btn-primary` has its own variables. `site.css` sets those.
 
-```css
-:root {
-  --th-ink: #1B2430;      --th-muted: #556070;
-  --th-page: #F6F7F9;     --th-surface: #FFFFFF;  --th-line: #D9DEE5;
-  --th-primary: #1F5FBF;  --th-primary-dark: #184C99;
-  --th-accepted: #1B6E44; --th-points: #8A5200;   --th-danger: #B3261E;
-
-  --bs-body-color: var(--th-ink);
-  --bs-body-bg: var(--th-page);
-  --bs-border-color: var(--th-line);
-  --bs-link-color-rgb: 31, 95, 191;
-  --bs-link-hover-color-rgb: 24, 76, 153;
-}
-
-.btn-primary {
-  --bs-btn-bg: var(--th-primary);
-  --bs-btn-border-color: var(--th-primary);
-  --bs-btn-hover-bg: var(--th-primary-dark);
-  --bs-btn-hover-border-color: var(--th-primary-dark);
-  --bs-btn-active-bg: var(--th-primary-dark);
-  --bs-btn-active-border-color: var(--th-primary-dark);
-  --bs-btn-disabled-bg: var(--th-primary);
-  --bs-btn-disabled-border-color: var(--th-primary);
-}
-
-/* Bootstrap's own grey and red are too light on --th-page. */
-.btn-outline-secondary {
-  --bs-btn-color: var(--th-muted);
-  --bs-btn-border-color: var(--th-muted);
-  --bs-btn-hover-bg: var(--th-muted);
-  --bs-btn-hover-border-color: var(--th-muted);
-  --bs-btn-active-bg: var(--th-muted);
-  --bs-btn-active-border-color: var(--th-muted);
-}
-
-.btn-outline-danger {
-  --bs-btn-color: var(--th-danger);
-  --bs-btn-border-color: var(--th-danger);
-  --bs-btn-hover-bg: var(--th-danger);
-  --bs-btn-hover-border-color: var(--th-danger);
-  --bs-btn-active-bg: var(--th-danger);
-  --bs-btn-active-border-color: var(--th-danger);
-}
-
-.btn-danger {
-  --bs-btn-bg: var(--th-danger);
-  --bs-btn-border-color: var(--th-danger);
-}
-```
-
-**Code highlighting:** Prism's default colours are too light, so `site.css` replaces them with darker ones that pass 4.5:1 on white.
+**Code highlighting:** Prism's default colours are made for a light background, so `site.css` replaces them with lighter ones that pass 4.5:1 on `--th-ink`.
 
 ## Type
 
-System fonts, so nothing extra is downloaded.
+The Red Hat family, saved in `static/vendor/fonts/` (SIL Open Font License, 83 KB in total). One family covers headings, text and code.
 
 | Use | Font | Size and weight |
 |---|---|---|
-| Page title (`h1`) | Bootstrap system stack | 1.75rem, 600 |
-| Section title (`h2`) | Same | 1.25rem, 600 |
-| Body | Same | 1rem, 400, line height 1.6 |
-| Meta text | Same | 0.875rem, `--th-muted` |
-| Code | `ui-monospace, "Cascadia Code", Consolas, Menlo, monospace` | 0.875rem, line height 1.55 |
+| Home banner headline | Red Hat Display | 2.25 to 3.5rem, 800 |
+| Page title (`h1`) | Red Hat Display | 2rem (1.625rem on phones), 700 |
+| Section title (`h2`) | Red Hat Display | 1.3125rem, 700 |
+| Body | Red Hat Text | 1rem, 450, line height 1.6 |
+| Meta text | Red Hat Text | 0.875rem, `--th-muted` |
+| Code only | Red Hat Mono | 0.875rem, line height 1.6 |
 
 One `h1` per page. Sentence case everywhere, including buttons.
 
 ## Layout
 
 - Bootstrap `container-lg`. Limit prose to about `70ch`; let code use the full column.
-- Use Bootstrap spacing classes only: `2` inside groups, `3` between items, `5` between sections.
-- Corners: `0.375rem` (the Bootstrap default). Borders instead of shadows.
-- Two columns only on Home (questions, then listings), stacking below `lg`.
+- Short forms (sign up, notes, point requests) use `.narrow` and are centred. Longer forms use `.form-panel`.
+- Use Bootstrap spacing classes: `2` inside groups, `3` between items, `5` between sections.
+- Corners: panels `0.625rem`, code `0.5rem`, buttons and fields `0.375rem`, labels `0.25rem`. Borders instead of shadows.
+- Two columns only on Home, stacking below `lg`.
 - Must work at 360px wide. Code scrolls inside its own box and the page never scrolls sideways.
 
 ## Components
 
 | Component | Design |
 |---|---|
-| Navbar | `--th-ink` background with `data-bs-theme="dark"`. All text is white or near-white, including the balance. Brand left, links, then balance and username. Collapses below `lg` |
+| Navbar | Dark navy with the logo, links, then balance and username. The current section is bold and underlined. Collapses below `lg` |
+| Home banner | Guests only. Headline and two buttons on the left, the diff on the right. Members see a greeting and a search box instead |
 | Balance | Text such as "120 points", linking to `/points/`. No coin icon |
-| Question row | Title link, language badge, author, date, solution count, and "Solved" if one is accepted |
-| Code block | Surface background, 1px border, language label on the left, "Copy code" button on the right |
+| Question row | Solution count in a box on the left, green when solved. Then title, language, "Solved", author and date |
+| Code block | Dark panel, language on the left, "Copy code" on the right. Code fields in forms look the same |
 | Accepted solution | Shown first, 2px `--th-accepted` border, "Accepted" label |
 | Points history row | Reason, date and signed amount, with amounts right-aligned using `tabular-nums` |
-| Listing row | Title, company, location, "Job" or "Internship" badge, deadline |
-| Chat message | Full-width rows labelled "You" and "Assistant", no bubbles, so code keeps its width |
-| Status badge | Pending `--th-points`, approved `--th-accepted`, rejected `--th-danger`, always with the word |
+| Listing row | Title, company, then type, location and deadline |
+| Chat message | Full-width panels labelled "You" (blue tint) and "Assistant" (white), so code keeps its width |
+| Label (`.tag`) | Tinted background, always with a word: pending, accepted, danger or neutral |
+| Row details (`.facts`) | Small facts in a row with space between them, no dots |
 | Empty state | One sentence and one action |
 
-**Buttons:** one `btn-primary` per form or section, `btn-outline-secondary` for the rest, `btn-outline-danger` for delete. Use a filled `btn-danger` only on the delete confirmation page.
+**Buttons:** one `btn-primary` per form or section, `btn-outline-secondary` for the rest, `btn-on-dark` on navy, `btn-outline-danger` for delete. Use a filled `btn-danger` only on the delete confirmation page.
 
 ## Wording
 
@@ -134,4 +90,4 @@ One `h1` per page. Sentence case everywhere, including buttons.
 - Every input has a visible `<label>`. A placeholder is not a label.
 - Keep focus outlines visible, and make everything work by keyboard.
 - Icon-only buttons need an `aria-label`. Prefer text buttons.
-- Respect `prefers-reduced-motion`. No decorative animation.
+- Respect `prefers-reduced-motion`. The only animation is the home banner's diff, which plays once when the page opens.

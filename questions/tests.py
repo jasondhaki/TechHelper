@@ -59,7 +59,7 @@ class ListTests(QuestionTestCase):
     def test_row_shows_count_and_solved(self):
         Solution.objects.create(question=self.question, author=self.other, body="Or return")
         page = self.client.get(reverse("questions:list"))
-        self.assertContains(page, "2 solutions")
+        self.assertContains(page, "<strong>2</strong> solutions")
         self.assertNotContains(page, "Solved")
         accept_solution(self.solution, by=self.asker)
         self.assertContains(self.client.get(reverse("questions:list")), "Solved")

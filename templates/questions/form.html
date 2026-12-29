@@ -2,7 +2,7 @@
 {% block title %}{% if question %}Edit question{% else %}Ask a question{% endif %}{% endblock %}
 {% block content %}
 <h1>{% if question %}Edit question{% else %}Ask a question{% endif %}</h1>
-<form method="post">
+<form method="post" class="form-panel">
   {% csrf_token %}
   {% include "includes/form.html" %}
   <button class="btn btn-primary" data-busy="Saving…">{% if question %}Save question{% else %}Post question{% endif %}</button>

@@ -1,6 +1,10 @@
 {# Usage: {% include "listings/_row.html" %} inside <ul class="rows"> with a `listing` in context. #}
 <li>
   <a href="{{ listing.get_absolute_url }}">{{ listing.title }}</a>
-  <span class="tag">{{ listing.get_kind_display }}</span>
-  <div class="meta">{{ listing.company }} · {{ listing.location }}{% if listing.deadline %} · Apply by {{ listing.deadline|date:"j M Y" }}{% endif %}</div>
+  <div>{{ listing.company }}</div>
+  <div class="meta facts mt-1">
+    <span class="tag">{{ listing.get_kind_display }}</span>
+    <span>{{ listing.location }}</span>
+    {% if listing.deadline %}<span>Apply by {{ listing.deadline|date:"j M Y" }}</span>{% endif %}
+  </div>
 </li>

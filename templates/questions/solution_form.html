@@ -3,7 +3,7 @@
 {% block content %}
 <h1>Edit solution</h1>
 <p>For <a href="{{ solution.question.get_absolute_url }}">{{ solution.question.title }}</a></p>
-<form method="post">
+<form method="post" class="form-panel">
   {% csrf_token %}
   {% include "includes/form.html" %}
   <button class="btn btn-primary" data-busy="Saving…">Save solution</button>

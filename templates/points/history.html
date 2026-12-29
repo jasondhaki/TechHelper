@@ -4,7 +4,7 @@
 <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
   <div>
     <h1 class="mb-1">Points</h1>
-    <p class="mb-0"><strong>{{ user.balance }}</strong> points to spend · <strong>{{ user.reputation }}</strong> reputation</p>
+    <p class="mb-0 facts"><span><strong>{{ user.balance }}</strong> points to spend</span> <span><strong>{{ user.reputation }}</strong> reputation</span></p>
     <p class="meta mb-0">Reputation comes from accepted solutions. Spending points never lowers it.</p>
   </div>
   {% if not pending %}<a class="btn btn-primary" href="{% url 'points:request' %}">Request points</a>{% endif %}
@@ -14,7 +14,7 @@
 {% elif latest_request.status == "rejected" %}
 <p class="panel"><span class="tag tag-danger">Rejected</span> Your request for {{ latest_request.amount }} points on {{ latest_request.created_at|date:"j M Y" }} was not approved.{% if latest_request.admin_note %} Staff note: {{ latest_request.admin_note }}{% endif %}</p>
 {% endif %}
-<h2>History</h2>
+<h2 class="mt-5">History</h2>
 {% if page_obj.object_list %}
 <ul class="rows">
   {% for row in page_obj %}

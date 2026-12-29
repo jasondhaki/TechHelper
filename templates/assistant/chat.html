@@ -8,7 +8,7 @@
     <h1 class="mb-1 text-break">{{ session.title }}</h1>
     <p class="meta mb-0">
       <span class="tag{% if session.status == 'active' %} tag-accepted{% elif session.status == 'failed' %} tag-danger{% endif %}">{{ session.get_status_display }}</span>
-      Started {{ session.created_at|date:"j M Y, H:i" }}
+      <span class="ms-2">Started {{ session.created_at|date:"j M Y, H:i" }}</span>
     </p>
   </div>
   {# Ending an unanswered session would lose the points, so the button waits for a reply. #}
@@ -18,7 +18,7 @@
 </div>
 
 {% for message in chat_messages %}
-  <article class="panel mb-3"{% if forloop.last %} id="latest"{% endif %}>
+  <article class="panel mb-3{% if message.role == 'user' %} message-user{% endif %}"{% if forloop.last %} id="latest"{% endif %}>
     <h2 class="meta mb-2">{{ message.get_role_display }}</h2>
     {% if message.role == 'assistant' %}
       <div class="chat-text">{{ message.text|ai_markdown }}</div>
@@ -32,7 +32,7 @@
   {% if not chat_messages %}<p>This session has no reply yet. Send your message again. You won't be charged twice.</p>{% endif %}
   <p class="meta">{{ messages_left }} message{{ messages_left|pluralize }} left. The assistant is a guide and can be wrong.</p>
   {# The address keeps the form, and any error, in view after the page reloads. #}
-  <form method="post" action="#send" id="send">
+  <form method="post" action="#send" id="send" class="form-panel">
     {% csrf_token %}
     {% include "includes/form.html" %}
     <button class="btn btn-primary" data-busy="Waiting for a reply…">Send message</button>

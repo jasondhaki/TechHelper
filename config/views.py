@@ -1,5 +1,6 @@
 from datetime import timedelta
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
@@ -19,6 +20,7 @@ def home(request):
     context = {
         "questions": Question.objects.with_status()[:5],
         "listings": Listing.objects.open()[:5],
+        "reward": settings.ACCEPTED_REWARD,
     }
     return render(request, "home.html", context)
 

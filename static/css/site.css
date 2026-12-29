@@ -1,16 +1,32 @@
-:root {
-  --th-ink: #1B2430;      --th-muted: #556070;
-  --th-page: #F6F7F9;     --th-surface: #FFFFFF;  --th-line: #D9DEE5;
-  --th-primary: #1F5FBF;  --th-primary-dark: #184C99;
-  --th-accepted: #1B6E44; --th-points: #8A5200;   --th-danger: #B3261E;
+/* Fonts: Red Hat family, SIL Open Font License (vendor/fonts/LICENSE.txt) */
+@font-face { font-family: "Red Hat Display"; src: url("../vendor/fonts/red-hat-display.woff2") format("woff2"); font-weight: 300 900; font-display: swap; }
+@font-face { font-family: "Red Hat Text"; src: url("../vendor/fonts/red-hat-text.woff2") format("woff2"); font-weight: 300 700; font-display: swap; }
+@font-face { font-family: "Red Hat Mono"; src: url("../vendor/fonts/red-hat-mono.woff2") format("woff2"); font-weight: 300 700; font-display: swap; }
 
+:root {
+  --th-ink: #101B33;      --th-muted: #55617A;
+  --th-page: #F3F5FA;     --th-surface: #FFFFFF;  --th-line: #D5DBE8;
+  --th-primary: #2546E0;  --th-primary-dark: #1B36B5;
+  --th-accepted: #0B6B46; --th-points: #7A4700;   --th-danger: #B3261E;
+
+  /* On the dark navy: navbar, home page banner and all code */
+  --th-code: #E4EAF8;     --th-code-muted: #A3B0CC; --th-code-line: #2E3D61;
+
+  --th-display: "Red Hat Display", system-ui, sans-serif;
+  --th-text: "Red Hat Text", system-ui, sans-serif;
+  --th-mono: "Red Hat Mono", ui-monospace, "Cascadia Code", Consolas, Menlo, monospace;
+
+  --bs-body-font-family: var(--th-text);
+  --bs-font-monospace: var(--th-mono);
   --bs-body-color: var(--th-ink);
   --bs-body-bg: var(--th-page);
   --bs-border-color: var(--th-line);
-  --bs-link-color-rgb: 31, 95, 191;
-  --bs-link-hover-color-rgb: 24, 76, 153;
+  --bs-link-color-rgb: 37, 70, 224;
+  --bs-link-hover-color-rgb: 27, 54, 181;
 }
 
+/* Buttons */
+.btn { font-weight: 600; --bs-btn-border-radius: 0.375rem; }
 .btn-primary {
   --bs-btn-bg: var(--th-primary);
   --bs-btn-border-color: var(--th-primary);
@@ -21,102 +37,159 @@
   --bs-btn-disabled-bg: var(--th-primary);
   --bs-btn-disabled-border-color: var(--th-primary);
 }
-
-/* Bootstrap's own grey and red are too light on --th-page. */
 .btn-outline-secondary {
-  --bs-btn-color: var(--th-muted);
-  --bs-btn-border-color: var(--th-muted);
-  --bs-btn-hover-bg: var(--th-muted);
+  --bs-btn-color: var(--th-ink);
+  --bs-btn-bg: var(--th-surface);
+  --bs-btn-border-color: #A9B4CA;
+  --bs-btn-hover-bg: #E4E9F5;
+  --bs-btn-hover-color: var(--th-ink);
   --bs-btn-hover-border-color: var(--th-muted);
-  --bs-btn-active-bg: var(--th-muted);
-  --bs-btn-active-border-color: var(--th-muted);
+  --bs-btn-active-bg: var(--th-ink);
+  --bs-btn-active-border-color: var(--th-ink);
 }
-
 .btn-outline-danger {
   --bs-btn-color: var(--th-danger);
+  --bs-btn-bg: var(--th-surface);
   --bs-btn-border-color: var(--th-danger);
   --bs-btn-hover-bg: var(--th-danger);
   --bs-btn-hover-border-color: var(--th-danger);
   --bs-btn-active-bg: var(--th-danger);
   --bs-btn-active-border-color: var(--th-danger);
 }
-
 .btn-danger {
   --bs-btn-bg: var(--th-danger);
   --bs-btn-border-color: var(--th-danger);
 }
+.btn-on-dark {
+  --bs-btn-color: #fff;
+  --bs-btn-border-color: #6F80A8;
+  --bs-btn-hover-color: var(--th-ink);
+  --bs-btn-hover-bg: #fff;
+  --bs-btn-hover-border-color: #fff;
+}
+:focus-visible { outline: 3px solid #6D87FF; outline-offset: 2px; }
 
 /* Type */
-body { line-height: 1.6; }
-h1 { font-size: 1.75rem; font-weight: 600; }
-h2 { font-size: 1.25rem; font-weight: 600; }
+body { font-weight: 450; line-height: 1.6; display: flex; flex-direction: column; min-height: 100vh; }
+main { flex: 1; }
+h1, h2 { font-family: var(--th-display); letter-spacing: -0.015em; overflow-wrap: anywhere; }
+h1 { font-size: 2rem; font-weight: 700; line-height: 1.2; margin-bottom: 0.75rem; }
+h2 { font-size: 1.3125rem; font-weight: 700; margin-bottom: 0.875rem; }
 .meta { color: var(--th-muted); font-size: 0.875rem; }
+.facts { display: flex; flex-wrap: wrap; align-items: center; gap: 0.125rem 1rem; }
 .prose { max-width: 70ch; overflow-wrap: anywhere; }
-.narrow { max-width: 40rem; }
+.narrow { max-width: 36rem; margin-inline: auto; }
 
-pre, code, textarea.code-input {
-  font-family: ui-monospace, "Cascadia Code", Consolas, Menlo, monospace;
-  font-size: 0.875rem;
-  line-height: 1.55;
-}
+pre, code, textarea.code-input { font-family: var(--th-mono); font-size: 0.875rem; line-height: 1.6; }
 
 /* Navbar */
-.navbar { background: var(--th-ink); }
-.navbar .nav-link { color: rgba(255, 255, 255, 0.85); }
+.navbar { background: var(--th-ink); border-bottom: 1px solid var(--th-code-line); }
+.navbar-brand { display: inline-flex; align-items: center; gap: 0.625rem; font-family: var(--th-display); font-weight: 800; letter-spacing: -0.02em; }
+.navbar .nav-link { color: #C9D3EA; }
 .navbar .nav-link:hover, .navbar .nav-link:focus-visible { color: #fff; }
+.navbar .nav-link[aria-current] { color: #fff; font-weight: 600; box-shadow: inset 0 -2px #6D87FF; }
+.navbar .balance { color: #fff; font-weight: 600; font-variant-numeric: tabular-nums; }
 .skip-link { position: absolute; z-index: 10; padding: 0.5rem 1rem; background: #fff; }
 
+/* Footer */
+.site-footer { border-top: 1px solid var(--th-line); color: var(--th-muted); font-size: 0.875rem; }
+
+/* Home page banner: a question's code, shown as the change that fixed it */
+.banner { background: var(--th-ink); color: #fff; padding: 3.5rem 0; }
+.banner h1 { font-size: clamp(2.25rem, 1.4rem + 3.2vw, 3.5rem); font-weight: 800; line-height: 1.05; letter-spacing: -0.035em; max-width: 13ch; }
+.banner p { color: #C9D3EA; font-size: 1.0625rem; max-width: 48ch; }
+.diff { margin: 0; border: 1px solid var(--th-code-line); border-radius: 0.625rem; background: #17243F; overflow: hidden; }
+.diff figcaption, .diff-result { padding: 0.75rem 1.25rem; }
+.diff figcaption { border-bottom: 1px solid var(--th-code-line); font-weight: 600; }
+.diff pre { margin: 0; padding: 0.875rem 0; overflow-x: auto; color: var(--th-code); }
+.diff code { display: block; width: max-content; min-width: 100%; }
+.diff ins, .diff del, .diff .same { display: block; padding: 0.0625rem 1.25rem; text-decoration: none; }
+.diff del { background: #43222F; color: #FFC9CF; }
+.diff ins { background: #12403A; color: #B6F2D2; animation: apply-fix 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(0.5s + var(--line) * 0.14s); }
+.diff-result { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 1rem; border-top: 1px solid var(--th-code-line); color: #C9D3EA; }
+.diff-result strong { color: #B6F2D2; }
+@keyframes apply-fix { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+
 /* Surfaces: rows inside a .panel, or a .panel on its own */
-.panel {
+.panel, .narrow > form, .form-panel {
   background: var(--th-surface);
   border: 1px solid var(--th-line);
-  border-radius: 0.375rem;
-  padding: 1rem;
+  border-radius: 0.625rem;
+  padding: 1.25rem;
   overflow-wrap: anywhere;
 }
-.rows { list-style: none; margin: 0; padding: 0; background: var(--th-surface); border: 1px solid var(--th-line); border-radius: 0.375rem; overflow-wrap: anywhere; }
-.rows > li { padding: 0.75rem 1rem; }
+.form-panel { max-width: 56rem; }
+.rows { list-style: none; margin: 0; padding: 0; background: var(--th-surface); border: 1px solid var(--th-line); border-radius: 0.625rem; overflow-wrap: anywhere; }
+.rows > li { padding: 0.875rem 1.25rem; }
 .rows > li + li { border-top: 1px solid var(--th-line); }
-.empty-state { padding: 2rem 1rem; text-align: center; border: 1px dashed var(--th-line); border-radius: 0.375rem; }
+.rows > li > a, .row-title { font-weight: 600; text-decoration: none; }
+.rows > li > a:hover, .row-title:hover { text-decoration: underline; }
+.rows .meta a { color: var(--th-muted); }
+.empty-state { padding: 2.5rem 1.25rem; text-align: center; background: var(--th-surface); border: 1px dashed #A9B4CA; border-radius: 0.625rem; }
+
+/* Question row: how many answers it has comes first, because that's what people scan for */
+.question-row { display: grid; grid-template-columns: 4.75rem 1fr; gap: 1rem; align-items: start; }
+.answers { padding: 0.375rem 0; border-radius: 0.375rem; background: #EDF0F8; color: var(--th-muted); font-size: 0.75rem; line-height: 1.25; text-align: center; }
+.answers strong { display: block; color: var(--th-ink); font-family: var(--th-display); font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+.answers.is-solved, .answers.is-solved strong { background: #DDF3E8; color: var(--th-accepted); }
 
 /* Labels: always contain a word, never colour alone */
-.tag { display: inline-block; padding: 0 0.5rem; border: 1px solid currentColor; border-radius: 0.375rem; font-size: 0.8125rem; color: var(--th-muted); }
-.tag-accepted { color: var(--th-accepted); }
-.tag-pending { color: var(--th-points); }
-.tag-danger { color: var(--th-danger); }
+.tag { display: inline-block; padding: 0.0625rem 0.5rem; border-radius: 0.25rem; font-size: 0.8125rem; font-weight: 500; background: #E6EAF5; color: #3D4A66; }
+.tag-accepted { background: #DDF3E8; color: var(--th-accepted); }
+.tag-pending { background: #FBEBD3; color: var(--th-points); }
+.tag-danger { background: #FBE3E1; color: #9C1F18; }
 .solution-accepted { border: 2px solid var(--th-accepted); }
 
-.amount { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.amount { text-align: right; white-space: nowrap; font-weight: 600; font-variant-numeric: tabular-nums; }
 .amount-plus { color: var(--th-accepted); }
 .amount-minus { color: var(--th-danger); }
 
 /* Code */
-.code-block { border: 1px solid var(--th-line); border-radius: 0.375rem; background: var(--th-surface); margin: 1rem 0; overflow: hidden; }
-.code-block-bar { display: flex; justify-content: space-between; align-items: center; padding: 0.375rem 0.75rem; border-bottom: 1px solid var(--th-line); color: var(--th-muted); font-size: 0.875rem; }
-.code-block pre, .chat-text pre { margin: 0; padding: 0.75rem; overflow-x: auto; background: transparent; }
-.chat-text pre { border: 1px solid var(--th-line); border-radius: 0.375rem; margin-bottom: 1rem; }
+.code-block { border-radius: 0.5rem; background: var(--th-ink); margin: 1rem 0; overflow: hidden; }
+.code-block-bar { display: flex; justify-content: space-between; align-items: center; padding: 0.375rem 0.5rem 0.375rem 1rem; border-bottom: 1px solid var(--th-code-line); color: var(--th-code-muted); font-size: 0.875rem; }
+.code-block pre, .chat-text pre { margin: 0; padding: 1rem; overflow-x: auto; background: var(--th-ink); color: var(--th-code); }
+.code-block pre:focus-visible { outline-offset: -3px; }
+.chat-text pre { border-radius: 0.5rem; margin-bottom: 1rem; }
 .chat-text table { display: block; overflow-x: auto; }
 .chat-text th, .chat-text td { border: 1px solid var(--th-line); padding: 0.25rem 0.5rem; }
+textarea.form-control.code-input { background: var(--th-ink); border-color: var(--th-ink); color: var(--th-code); tab-size: 4; }
 
-/* Chat messages typed by the user keep their line breaks */
+/* Chat */
+.chat-text > :last-child { margin-bottom: 0; }
+.message-user { background: #E6EAFB; border-color: #C6D0F5; }
 .user-text { white-space: pre-wrap; overflow-wrap: anywhere; }
 
 /* Forms */
-.form-control, .form-select { background-color: var(--th-surface); }
+.form-label { font-weight: 600; }
+.form-control, .form-select { background-color: var(--th-surface); border-color: #A9B4CA; }
+.form-control:focus, .form-select:focus { background-color: var(--th-surface); border-color: var(--th-primary); box-shadow: 0 0 0 0.2rem rgba(37, 70, 224, 0.25); outline: 0; }
+.form-text { color: var(--th-muted); }
 /* Django sets aria-invalid on fields with errors */
-[aria-invalid="true"] { border-color: var(--th-danger); }
+[aria-invalid="true"], textarea.form-control.code-input[aria-invalid="true"] { border-color: var(--th-danger); }
 .field-error { color: var(--th-danger); font-size: 0.875rem; margin-top: 0.25rem; }
+
+@media (max-width: 575.98px) {
+  h1 { font-size: 1.625rem; }
+  .banner { padding: 2.25rem 0; }
+  .rows > li { padding-inline: 1rem; }
+  .question-row { grid-template-columns: 4.25rem 1fr; gap: 0.75rem; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }
 
-/* Syntax colours: Prism's defaults are too light to read comfortably (below 4.5:1) */
-.token.comment, .token.prolog, .token.doctype, .token.cdata { color: #556070; }
-.token.punctuation, .token.operator, .token.entity, .token.url { color: #4A5563; background: none; }
-.token.keyword, .token.atrule, .token.attr-value { color: #1F5FBF; }
-.token.function, .token.class-name { color: #A3283A; }
-.token.string, .token.char, .token.selector, .token.attr-name, .token.builtin, .token.inserted { color: #1B6E44; }
-.token.property, .token.tag, .token.boolean, .token.number, .token.constant, .token.symbol, .token.deleted { color: #8E2A7E; }
-.token.regex, .token.important, .token.variable { color: #8A5200; }
-:not(pre) > code { color: #A3283A; }
+/* Syntax colours for the dark code panels. Each passes 4.5:1 on --th-ink. */
+code[class*="language-"], pre[class*="language-"] { color: var(--th-code); font-family: var(--th-mono); font-size: 0.875rem; line-height: 1.6; text-shadow: none; }
+pre ::selection, pre::selection, code[class*="language-"]::selection, code[class*="language-"] ::selection { background: #3D55A8; }
+/* Prism calls HTML tags .token.tag, which would otherwise look like our .tag labels */
+.token.tag { display: inline; padding: 0; background: none; font-size: inherit; font-weight: inherit; }
+.token.comment, .token.prolog, .token.doctype, .token.cdata { color: #93A1BF; }
+.token.punctuation, .token.operator, .token.entity, .token.url { color: #B4C0DA; background: none; }
+.token.keyword, .token.atrule, .token.attr-value { color: #9DB5FF; }
+.token.function, .token.class-name { color: #F4B6D2; }
+.token.string, .token.char, .token.selector, .token.attr-name, .token.builtin, .token.inserted,
+.language-css .token.string, .style .token.string { color: #92E3B8; background: none; }
+.token.property, .token.tag, .token.boolean, .token.number, .token.constant, .token.symbol, .token.deleted { color: #F6C680; }
+.token.regex, .token.important, .token.variable { color: #F6C680; }
+:not(pre) > code { padding: 0.0625rem 0.3125rem; border-radius: 0.25rem; background: #E6EAF5; color: #24377E; }

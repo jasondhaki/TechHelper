@@ -10,7 +10,7 @@
   <div class="alert alert-warning" role="status">You need {{ cost }} points to start a session. You have {{ user.balance }}. <a href="{% url 'points:request' %}">Request points</a></div>
 {% endif %}
 {# The chat page can show this page too, so the form needs its own address. #}
-<form method="post" action="{% url 'assistant:list' %}">
+<form method="post" action="{% url 'assistant:list' %}" class="form-panel">
   {% csrf_token %}
   {% include "includes/form.html" %}
   <button class="btn btn-primary" data-busy="Waiting for a reply…"{% if not can_start %} disabled{% endif %}>Start session ({{ cost }} points)</button>
@@ -23,7 +23,7 @@
     <li>
       <a href="{{ session.get_absolute_url }}">{{ session.title }}</a>
       <span class="tag{% if session.status == 'active' %} tag-accepted{% elif session.status == 'failed' %} tag-danger{% endif %}">{{ session.get_status_display }}</span>
-      <div class="meta">{{ session.created_at|date:"j M Y, H:i" }} · {% if session.status == 'failed' %}{{ session.cost }} points returned{% else %}{{ session.cost }} points{% endif %}</div>
+      <div class="meta facts mt-1"><span>{{ session.created_at|date:"j M Y, H:i" }}</span><span>{{ session.cost }} points{% if session.status == 'failed' %} returned{% endif %}</span></div>
     </li>
   {% endfor %}
 </ul>

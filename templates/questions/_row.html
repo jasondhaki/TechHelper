@@ -1,11 +1,13 @@
 {# One <li> for a `question` from Question.objects.with_status(). Goes inside <ul class="rows">. #}
-<li>
-  <a href="{{ question.get_absolute_url }}">{{ question.title }}</a>
-  <span class="tag">{{ question.get_language_display }}</span>
-  {% if question.is_solved %}<span class="tag tag-accepted">Solved</span>{% endif %}
-  <div class="meta">
-    <a href="{% url 'accounts:profile' question.author.username %}">{{ question.author.username }}</a>
-    · {{ question.created_at|date:"j M Y" }}
-    · {{ question.solution_count }} solution{{ question.solution_count|pluralize }}
+<li class="question-row">
+  <div class="answers{% if question.is_solved %} is-solved{% endif %}"><strong>{{ question.solution_count }}</strong> solution{{ question.solution_count|pluralize }}</div>
+  <div>
+    <a class="row-title" href="{{ question.get_absolute_url }}">{{ question.title }}</a>
+    <div class="meta facts mt-1">
+      <span class="tag">{{ question.get_language_display }}</span>
+      {% if question.is_solved %}<span class="tag tag-accepted">Solved</span>{% endif %}
+      <a href="{% url 'accounts:profile' question.author.username %}">{{ question.author.username }}</a>
+      <span>{{ question.created_at|date:"j M Y" }}</span>
+    </div>
   </div>
 </li>

@@ -2,10 +2,12 @@
 {% block title %}{{ listing.title }}{% endblock %}
 {% block content %}
 <h1 class="mb-1 text-break">{{ listing.title }}</h1>
-<p class="text-break">
+<p class="text-break mb-2">{{ listing.company }}</p>
+<div class="meta facts mb-4">
   <span class="tag">{{ listing.get_kind_display }}</span>
-  <span class="meta">{{ listing.company }} · {{ listing.location }} · Posted {{ listing.created_at|date:"j M Y" }}</span>
-</p>
+  <span>{{ listing.location }}</span>
+  <span>Posted {{ listing.created_at|date:"j M Y" }}</span>
+</div>
 {% if listing.deadline %}<p><strong>Apply by {{ listing.deadline|date:"j M Y" }}</strong></p>{% endif %}
 <div class="prose">{{ listing.description|linebreaks }}</div>
 <div class="d-flex flex-wrap gap-2">

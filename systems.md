@@ -128,7 +128,9 @@ Load `.env` by its full path (`BASE_DIR / ".env"`), because the web app doesn't 
 
 ### Renewal reminder
 
-Build this in Zapier once the site is live: **Schedule by Zapier**, every month, about a week before the expiry date shown on PythonAnywhere, then an email to yourself with a link to the Web tab. It only reminds you; you still press the renew button.
+Use Zapier: **Schedule by Zapier** on the 7th and 21st of each month, then an email to yourself with a link to the Web tab. It only reminds you; you still press the renew button.
+
+Renewing is expected to give one month from the day you press it, so the expiry date moves. One reminder a month could arrive on the expiry day itself; two can't. The first expiry date is 28 January 2027.
 
 ## Security
 
