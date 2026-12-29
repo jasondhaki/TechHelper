@@ -1,11 +1,14 @@
 {% extends "base.html" %}
 {% block title %}Questions{% endblock %}
-{% block content %}
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-  <h1 class="mb-0">Questions</h1>
-  <a class="btn btn-primary" href="{% url 'questions:create' %}">Ask a question</a>
+{% block field %}{% if language %}lang-{{ language }}{% else %}field-questions{% endif %}{% endblock %}
+{% block head %}
+<div class="field page-head">
+  <div class="container-xl">
+<div class="head-row">
+  <h1>Questions</h1>
+  <a class="btn btn-lg btn-primary" href="{% url 'questions:create' %}">Ask a question</a>
 </div>
-<form method="get" role="search" class="row g-2 align-items-end mb-3">
+<form method="get" role="search" class="row g-2 align-items-end">
   <div class="col-12 col-md">
     <label class="form-label" for="q">Search titles and details</label>
     <input class="form-control" type="search" id="q" name="q" value="{{ q }}" maxlength="200">
@@ -19,10 +22,14 @@
       {% endfor %}
     </select>
   </div>
-  <div class="col-auto"><button class="btn btn-outline-secondary">Search</button></div>
+  <div class="col-auto"><button class="btn btn-primary">Search</button></div>
 </form>
+  </div>
+</div>
+{% endblock %}
+{% block content %}
 {% if page_obj.object_list %}
-<ul class="rows">
+<ul class="question-rows">
   {% for question in page_obj %}{% include "questions/_row.html" %}{% endfor %}
 </ul>
 {% include "includes/pagination.html" %}

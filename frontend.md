@@ -25,7 +25,7 @@ templates/
 static/
 ├── css/site.css           # all custom CSS
 ├── js/site.js             # all custom JavaScript
-├── vendor/fonts/          # Red Hat fonts and their licence
+├── vendor/fonts/          # Mona Sans, Red Hat Mono and their licence
 └── vendor/prism/          # prism.js, prism.css
 ```
 
@@ -37,9 +37,11 @@ Delete pages share `templates/confirm_delete.html`. `500.html` must not extend `
 - **Prism:** one custom download from prismjs.com, saved in `static/vendor/prism/`. Select the languages in `LANGUAGES` (`backend.md`); the download page adds the ones they depend on. `plain` needs no language file.
 - **No jQuery and no icon library.**
 
-- **Red Hat fonts:** three `.woff2` files saved in `static/vendor/fonts/`, so nothing loads from Google.
+- **Fonts:** Mona Sans and Red Hat Mono, two `.woff2` files saved in `static/vendor/fonts/`, so nothing loads from Google.
 
-`base.html` blocks: `title`, `banner` (full width, above the content), `content`, `scripts`.
+`base.html` blocks: `title`, `field` (the class on `<body>` that sets the page's colour), `head` (coloured, full width, above the content), `content`, `scripts`.
+
+`site.css` is linked with `?v=3`. Raise the number when you change the file, so browsers don't pair new pages with an old copy.
 
 ## Forms
 
@@ -79,7 +81,7 @@ Chat is an ordinary form post and page reload. There is no streaming or `fetch` 
 
 | Page | Shows | Empty or special state |
 |---|---|---|
-| Home | Latest 5 questions and 5 listings. Guests see the banner; members see a search box and "Ask a question" | "No questions yet. Ask the first one." |
+| Home | Latest 5 questions and 5 listings. Guests see the headline and example; members see a search box and "Ask a question" | "No questions yet. Ask the first one." |
 | Questions | Search box, language filter, results, pagination | "No questions match. Clear the filters." Filters stay in pagination links |
 | Question | Body, code, solutions, answer form | Guests see "Log in to answer". The asker sees no answer form. "Accept solution" shows only to the asker, on others' solutions, while none is accepted |
 | Ask / edit | Title, body, language, code | |

@@ -1,8 +1,15 @@
 {% extends "base.html" %}
 {% block title %}Edit solution{% endblock %}
+{% block field %}lang-{{ solution.question.language }}{% endblock %}
+{% block head %}
+<div class="field page-head">
+  <div class="container-xl">
+    <h1>Edit solution</h1>
+<p class="mb-0">For <a href="{{ solution.question.get_absolute_url }}">{{ solution.question.title }}</a></p>
+  </div>
+</div>
+{% endblock %}
 {% block content %}
-<h1>Edit solution</h1>
-<p>For <a href="{{ solution.question.get_absolute_url }}">{{ solution.question.title }}</a></p>
 <form method="post" class="form-panel">
   {% csrf_token %}
   {% include "includes/form.html" %}

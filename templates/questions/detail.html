@@ -1,14 +1,23 @@
 {% extends "base.html" %}
 {% block title %}{{ question.title }}{% endblock %}
-{% block content %}
-<article>
-  <h1 class="prose">{{ question.title }}</h1>
-  <div class="meta facts mb-4">
-    <span class="tag">{{ question.get_language_display }}</span>
-    {% if is_solved %}<span class="tag tag-accepted">Solved</span>{% endif %}
+{% block field %}lang-{{ question.language }}{% endblock %}
+{% block head %}
+<div class="field page-head">
+  <div class="container-xl">
+  <h1>{{ question.title }}</h1>
+  <div class="facts">
+    <strong>{{ question.get_language_display }}</strong>
+    {% if is_solved %}<span class="solved">Solved</span>{% endif %}
     <span>Asked by <a href="{% url 'accounts:profile' question.author.username %}">{{ question.author.username }}</a>
     on {{ question.created_at|date:"j M Y" }}</span>
   </div>
+  </div>
+</div>
+{% endblock %}
+{% block content %}
+<div class="split">
+<article class="split-question">
+  <h2>The problem</h2>
   <div class="prose">{{ question.body|linebreaks }}</div>
   {% include "includes/code_block.html" with code=question.code language=question.language label=question.get_language_display only %}
   {% if is_asker %}
@@ -19,11 +28,12 @@
   {% endif %}
 </article>
 
-<h2 class="mt-5">{{ solutions|length }} solution{{ solutions|length|pluralize }}</h2>
+<div>
+<h2>{{ solutions|length }} solution{{ solutions|length|pluralize }}</h2>
 {% for solution in solutions %}
-<article id="solution-{{ solution.pk }}" class="panel mb-3{% if solution.is_accepted %} solution-accepted{% endif %}">
+<article id="solution-{{ solution.pk }}" class="solution{% if solution.is_accepted %} solution-accepted{% endif %}">
   <div class="meta facts mb-3">
-    {% if solution.is_accepted %}<span class="tag tag-accepted">Accepted</span>{% endif %}
+    {% if solution.is_accepted %}<span class="solved">Accepted</span>{% endif %}
     <a href="{% url 'accounts:profile' solution.author.username %}">{{ solution.author.username }}</a>
     <span>{{ solution.created_at|date:"j M Y" }}</span>
   </div>
@@ -57,4 +67,6 @@
   <button class="btn btn-primary" data-busy="Posting…">Post solution</button>
 </form>
 {% endif %}
+</div>
+</div>
 {% endblock %}

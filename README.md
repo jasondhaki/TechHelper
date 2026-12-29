@@ -74,6 +74,8 @@ python manage.py runserver
 
 Open http://127.0.0.1:8000.
 
+On a live site, use `python manage.py add_starter_content` instead. It adds labelled sample questions and listings, and its accounts have no password, so nobody can log in to them.
+
 `seed_demo` is optional. It adds sample content and these accounts, and runs only when `DEBUG=True`. The password for all of them is `demo-only-password`.
 
 | Account | Role |
@@ -89,7 +91,7 @@ To make your own administrator, run `python manage.py createsuperuser`. To make 
 python manage.py test
 ```
 
-There are 140 tests. They use a fake AI reply, so they work offline and don't use your Gemini quota.
+There are 141 tests. They use a fake AI reply, so they work offline and don't use your Gemini quota.
 
 ## How it works
 

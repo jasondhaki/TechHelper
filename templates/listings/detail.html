@@ -1,13 +1,19 @@
 {% extends "base.html" %}
 {% block title %}{{ listing.title }}{% endblock %}
-{% block content %}
-<h1 class="mb-1 text-break">{{ listing.title }}</h1>
-<p class="text-break mb-2">{{ listing.company }}</p>
-<div class="meta facts mb-4">
-  <span class="tag">{{ listing.get_kind_display }}</span>
+{% block head %}
+<div class="field page-head">
+  <div class="container-xl">
+<h1>{{ listing.title }}</h1>
+<p class="fs-5 fw-semibold text-break mb-2">{{ listing.company }}</p>
+<div class="facts">
+  <span>{{ listing.get_kind_display }}</span>
   <span>{{ listing.location }}</span>
   <span>Posted {{ listing.created_at|date:"j M Y" }}</span>
 </div>
+  </div>
+</div>
+{% endblock %}
+{% block content %}
 {% if listing.deadline %}<p><strong>Apply by {{ listing.deadline|date:"j M Y" }}</strong></p>{% endif %}
 <div class="prose">{{ listing.description|linebreaks }}</div>
 <div class="d-flex flex-wrap gap-2">

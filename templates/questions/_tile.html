@@ -1,0 +1,10 @@
+{# One <li> for a `question` from Question.objects.with_status(). Goes inside <ul class="tiles">. #}
+<li class="tile lang-{{ question.language }}">
+  <div class="tile-code" aria-hidden="true"><pre>{% if question.code %}{{ question.code|truncatechars:400 }}{% else %}{{ question.body|truncatechars:200 }}{% endif %}</pre></div>
+  <a class="tile-title" href="{{ question.get_absolute_url }}">{{ question.title }}</a>
+  <div class="facts">
+    <span>{{ question.get_language_display }}</span>
+    <span>{{ question.solution_count }} solution{{ question.solution_count|pluralize }}</span>
+    {% if question.is_solved %}<span class="solved">Solved</span>{% endif %}
+  </div>
+</li>

@@ -1,7 +1,11 @@
 {% extends "base.html" %}
 {% block title %}Not allowed{% endblock %}
-{% block content %}
+{% block head %}
+<div class="field page-head">
+  <div class="container-xl">
 <h1>You can't do that</h1>
 <p>Your account doesn't have permission for this page.</p>
 <a class="btn btn-primary" href="{% url 'home' %}">Go to the home page</a>
+  </div>
+</div>
 {% endblock %}

@@ -50,3 +50,21 @@ class SeedDemoTests(TestCase):
         with self.assertRaises(CommandError):
             call_command("seed_demo", stdout=StringIO())
         self.assertFalse(User.objects.exists())
+
+
+class StarterContentTests(TestCase):
+    @override_settings(DEBUG=False)
+    def test_is_safe_for_a_live_site(self):
+        call_command("add_starter_content", stdout=StringIO())
+        self.assertEqual(User.objects.count(), 4)
+        for user in User.objects.all():
+            self.assertFalse(user.has_usable_password(), user.username)
+            self.assertFalse(user.is_staff, user.username)
+            self.assertEqual(user.balance, sum(row.amount for row in user.point_transactions.all()), user.username)
+        for listing in Listing.objects.all():
+            self.assertIn("(sample)", listing.title)
+            self.assertIn("not a real vacancy", listing.description)
+
+        with self.assertRaises(CommandError):
+            call_command("add_starter_content", stdout=StringIO())
+        self.assertEqual(User.objects.count(), 4)

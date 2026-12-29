@@ -1,67 +1,159 @@
 {% extends "base.html" %}
 {% block title %}Home{% endblock %}
-{% block banner %}
+{% block field %}field-home{% if not user.is_authenticated %} has-examples{% endif %}{% endblock %}
+{% block head %}
 {% if not user.is_authenticated %}
-<div class="banner">
-  <div class="container-lg">
-    <div class="row gy-5 align-items-center">
-      <div class="col-lg-6">
-        <h1>Post the code that’s broken. Get back the fix.</h1>
-        <p class="my-4">Post programming questions with your code and get solutions from other developers. Earn points when your solution is accepted, and spend them on an AI assistant for programming.</p>
-        <div class="d-flex flex-wrap gap-2">
-          <a class="btn btn-lg btn-primary" href="{% url 'accounts:signup' %}">Create an account</a>
-          <a class="btn btn-lg btn-on-dark" href="{% url 'questions:list' %}">Browse questions</a>
-        </div>
-      </div>
-      <div class="col-lg-6">
-        <figure class="diff">
-          <figcaption>Example: why does my list keep items from the previous call?</figcaption>
-          <pre tabindex="0"><code><del>- def add_item(item, items=[]):</del><ins style="--line: 0">+ def add_item(item, items=None):</ins><ins style="--line: 1">+     if items is None:</ins><ins style="--line: 2">+         items = []</ins><span class="same">      items.append(item)</span><span class="same">      return items</span></code></pre>
-          <div class="diff-result"><span>Solution accepted</span><strong>+{{ reward }} points to its author</strong></div>
-        </figure>
+<div class="field hero">
+  <div class="container-xl">
+    <h1>Post the code that’s broken. Get&nbsp;back the&nbsp;fix.</h1>
+    <div class="hero-row">
+      <p>Post programming questions with your code and get solutions from other developers. Earn points when your own solutions are accepted, and spend them on an AI assistant.</p>
+      <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-lg btn-primary" href="{% url 'accounts:signup' %}">Create an account</a>
+        <a class="btn btn-lg btn-outline-primary" href="{% url 'questions:list' %}">Browse questions</a>
       </div>
     </div>
+    {# Radio buttons and CSS only: the chosen example also sets the colour of the page. #}
+    <fieldset class="examples">
+      <legend class="visually-hidden">Example language</legend>
+      <div class="examples-pick">
+        <input class="visually-hidden" type="radio" name="example" id="ex-python" checked><label for="ex-python">Python</label>
+        <input class="visually-hidden" type="radio" name="example" id="ex-javascript"><label for="ex-javascript">JavaScript</label>
+        <input class="visually-hidden" type="radio" name="example" id="ex-sql"><label for="ex-sql">SQL</label>
+        <input class="visually-hidden" type="radio" name="example" id="ex-css"><label for="ex-css">CSS</label>
+      </div>
+      <div class="examples-stage">
+        <div class="fix" id="fix-python">
+          <p class="fix-title">Why does my list keep items from the previous call?</p>
+          <div class="fix-panel">
+            <h2>Broken</h2>
+            <pre class="fix-broken" style="--at: 0; --lines: 1" tabindex="0"><code class="language-python">def add_item(item, items=[]):
+    items.append(item)
+    return items</code></pre>
+          </div>
+          <div class="fix-panel">
+            <h2>Fixed</h2>
+            <pre class="fix-fixed" style="--at: 0; --lines: 3" tabindex="0"><code class="language-python">def add_item(item, items=None):
+    if items is None:
+        items = []
+    items.append(item)
+    return items</code></pre>
+            <p class="fix-result"><span>Solution accepted</span> <strong>+{{ reward }} points</strong></p>
+          </div>
+        </div>
+        <div class="fix" id="fix-javascript">
+          <p class="fix-title">await inside forEach doesn’t wait</p>
+          <div class="fix-panel">
+            <h2>Broken</h2>
+            <pre class="fix-broken" style="--at: 1; --lines: 1" tabindex="0"><code class="language-javascript">async function saveAll(items) {
+  items.forEach(async (item) =&gt; {
+    await save(item);
+  });
+}</code></pre>
+          </div>
+          <div class="fix-panel">
+            <h2>Fixed</h2>
+            <pre class="fix-fixed" style="--at: 1; --lines: 1" tabindex="0"><code class="language-javascript">async function saveAll(items) {
+  for (const item of items) {
+    await save(item);
+  }
+}</code></pre>
+            <p class="fix-result"><span>Solution accepted</span> <strong>+{{ reward }} points</strong></p>
+          </div>
+        </div>
+        <div class="fix" id="fix-sql">
+          <p class="fix-title">Authors with no books are missing from my count</p>
+          <div class="fix-panel">
+            <h2>Broken</h2>
+            <pre class="fix-broken" style="--at: 0; --lines: 3" tabindex="0"><code class="language-sql">SELECT authors.name, COUNT(*)
+FROM authors
+JOIN books
+  ON books.author_id = authors.id
+GROUP BY authors.id;</code></pre>
+          </div>
+          <div class="fix-panel">
+            <h2>Fixed</h2>
+            <pre class="fix-fixed" style="--at: 0; --lines: 3" tabindex="0"><code class="language-sql">SELECT authors.name, COUNT(books.id)
+FROM authors
+LEFT JOIN books
+  ON books.author_id = authors.id
+GROUP BY authors.id;</code></pre>
+            <p class="fix-result"><span>Solution accepted</span> <strong>+{{ reward }} points</strong></p>
+          </div>
+        </div>
+        <div class="fix" id="fix-css">
+          <p class="fix-title">Long code makes my flex layout too wide</p>
+          <div class="fix-panel">
+            <h2>Broken</h2>
+            <pre class="fix-broken" style="--at: 1; --lines: 1" tabindex="0"><code class="language-css">.main {
+  flex: 1;
+}
+.main pre {
+  overflow-x: auto;
+}</code></pre>
+          </div>
+          <div class="fix-panel">
+            <h2>Fixed</h2>
+            <pre class="fix-fixed" style="--at: 2; --lines: 1" tabindex="0"><code class="language-css">.main {
+  flex: 1;
+  min-width: 0;
+}
+.main pre {
+  overflow-x: auto;
+}</code></pre>
+            <p class="fix-result"><span>Solution accepted</span> <strong>+{{ reward }} points</strong></p>
+          </div>
+        </div>
+      </div>
+    </fieldset>
+  </div>
+</div>
+{% else %}
+<div class="field page-head">
+  <div class="container-xl">
+    <h1>Welcome back, {{ user.username }}</h1>
+    <form method="get" action="{% url 'questions:list' %}" role="search" class="big-search">
+      <label class="form-label" for="q">Search questions</label>
+      <div class="d-flex flex-wrap gap-2">
+        <input class="form-control form-control-lg" type="search" id="q" name="q" maxlength="200">
+        <button class="btn btn-lg btn-primary">Search</button>
+        <a class="btn btn-lg btn-outline-primary" href="{% url 'questions:create' %}">Ask a question</a>
+      </div>
+    </form>
   </div>
 </div>
 {% endif %}
 {% endblock %}
 {% block content %}
-{% if user.is_authenticated %}
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
-  <h1 class="mb-0">Welcome back, {{ user.username }}</h1>
-  <a class="btn btn-primary" href="{% url 'questions:create' %}">Ask a question</a>
-</div>
-<form method="get" action="{% url 'questions:list' %}" role="search" class="mb-5">
-  <label class="form-label" for="q">Search questions</label>
-  <div class="d-flex gap-2">
-    <input class="form-control" type="search" id="q" name="q" maxlength="200">
-    <button class="btn btn-outline-secondary">Search</button>
-  </div>
-</form>
-{% endif %}
-<div class="row gy-5">
-  <section class="col-lg-7">
+<section>
+  <div class="section-head">
     <h2>Latest questions</h2>
-    {% if questions %}
-      <ul class="rows">
-        {% for question in questions %}{% include "questions/_row.html" %}{% endfor %}
-      </ul>
-      <p class="mt-3 mb-0"><a href="{% url 'questions:list' %}">All questions</a></p>
-    {% else %}
-      {% url 'questions:create' as ask_url %}
-      {% include "includes/empty.html" with text="No questions yet." url=ask_url action="Ask the first one" only %}
-    {% endif %}
-  </section>
-  <section class="col-lg-5">
+    <a href="{% url 'questions:list' %}">All questions</a>
+  </div>
+  {% if questions %}
+    <ul class="tiles">
+      {% for question in questions %}{% include "questions/_tile.html" %}{% endfor %}
+      <li class="tile tile-ask">
+        <p>Stuck on something? Paste the code and say what you expected.</p>
+        <a class="tile-title" href="{% url 'questions:create' %}">Ask a question</a>
+      </li>
+    </ul>
+  {% else %}
+    {% url 'questions:create' as ask_url %}
+    {% include "includes/empty.html" with text="No questions yet." url=ask_url action="Ask the first one" only %}
+  {% endif %}
+</section>
+<section class="mt-5 pt-lg-4">
+  <div class="section-head">
     <h2>Jobs and internships</h2>
-    {% if listings %}
-      <ul class="rows">
-        {% for listing in listings %}{% include "listings/_row.html" %}{% endfor %}
-      </ul>
-      <p class="mt-3 mb-0"><a href="{% url 'listings:list' %}">All jobs and internships</a></p>
-    {% else %}
-      {% include "includes/empty.html" with text="No open listings right now." only %}
-    {% endif %}
-  </section>
-</div>
+    <a href="{% url 'listings:list' %}">All jobs and internships</a>
+  </div>
+  {% if listings %}
+    <ul class="jobs">
+      {% for listing in listings %}{% include "listings/_row.html" %}{% endfor %}
+    </ul>
+  {% else %}
+    {% include "includes/empty.html" with text="No open listings right now." only %}
+  {% endif %}
+</section>
 {% endblock %}

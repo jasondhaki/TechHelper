@@ -30,6 +30,7 @@ copy .env.example .env                # then fill in SECRET_KEY and GEMINI_API_K
 python manage.py migrate
 python manage.py setup_staff_group    # permissions for staff accounts
 python manage.py seed_demo            # optional sample data, DEBUG only
+python manage.py add_starter_content  # labelled sample content for a live site
 python manage.py runserver
 python manage.py test                 # everything
 python manage.py test points          # one app

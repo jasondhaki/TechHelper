@@ -190,7 +190,7 @@ class PageTests(PointsTestCase):
         accept_solution(self.solution, self.asker)
         add_points(self.asker, 77, Kind.SIGNUP)
         page = self.client.get(reverse("points:history"))
-        for text in ["+100", "-50", "+25", self.solution.get_absolute_url(), "<strong>75</strong> points"]:
+        for text in ["+100", "-50", "+25", self.solution.get_absolute_url(), '<div class="big-number">75</div>points to spend']:
             self.assertContains(page, text)
         self.assertNotContains(page, "+77")
 

@@ -1,7 +1,13 @@
 {% extends "base.html" %}
 {% block title %}{% if question %}Edit question{% else %}Ask a question{% endif %}{% endblock %}
+{% block head %}
+<div class="field page-head">
+  <div class="container-xl">
+    <h1>{% if question %}Edit question{% else %}Ask a question{% endif %}</h1>
+  </div>
+</div>
+{% endblock %}
 {% block content %}
-<h1>{% if question %}Edit question{% else %}Ask a question{% endif %}</h1>
 <form method="post" class="form-panel">
   {% csrf_token %}
   {% include "includes/form.html" %}

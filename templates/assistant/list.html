@@ -1,11 +1,16 @@
 {% extends "base.html" %}
 {% block title %}AI assistant{% endblock %}
+{% block head %}
+<div class="field page-head">
+  <div class="container-xl">
+    <h1>AI assistant</h1>
+    <p class="prose">Ask about programming, software tools, databases and computer science. The assistant is a guide and can be wrong, so test what it tells you.</p>
+    <p class="mb-0">A session costs <strong>{{ cost }} points</strong> and includes up to {{ max_messages }} messages. You have <strong>{{ user.balance }} points</strong>.</p>
+  </div>
+</div>
+{% endblock %}
 {% block content %}
-<h1>AI assistant</h1>
-<p class="prose">Ask about programming, software tools, databases and computer science. The assistant is a guide and can be wrong, so test what it tells you.</p>
-<p>A session costs <strong>{{ cost }} points</strong> and includes up to {{ max_messages }} messages. You have <strong>{{ user.balance }} points</strong>.</p>
-
-<h2 class="mt-5">Start a session</h2>
+<h2>Start a session</h2>
 {% if not can_start %}
   <div class="alert alert-warning" role="status">You need {{ cost }} points to start a session. You have {{ user.balance }}. <a href="{% url 'points:request' %}">Request points</a></div>
 {% endif %}

@@ -1,7 +1,11 @@
 {% extends "base.html" %}
 {% block title %}Page not found{% endblock %}
-{% block content %}
+{% block head %}
+<div class="field page-head">
+  <div class="container-xl">
 <h1>Page not found</h1>
 <p>This page doesn't exist, or you don't have access to it.</p>
 <a class="btn btn-primary" href="{% url 'questions:list' %}">Browse questions</a>
+  </div>
+</div>
 {% endblock %}

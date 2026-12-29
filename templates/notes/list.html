@@ -1,19 +1,26 @@
 {% extends "base.html" %}
 {% block title %}Notes{% endblock %}
-{% block content %}
-<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
-  <div>
-    <h1 class="mb-1">Notes</h1>
-    <p class="meta mb-0">Only you can open these pages.</p>
+{% block head %}
+<div class="field page-head">
+  <div class="container-xl">
+    <div class="head-row">
+      <div>
+        <h1>Notes</h1>
+        <p class="mt-2 mb-0">Only you can open these pages.</p>
+      </div>
+      {% if page_obj.object_list %}<a class="btn btn-lg btn-primary" href="{% url 'notes:create' %}">New note</a>{% endif %}
+    </div>
   </div>
-  {% if page_obj.object_list %}<a class="btn btn-primary" href="{% url 'notes:create' %}">New note</a>{% endif %}
 </div>
+{% endblock %}
+{% block content %}
 {% if page_obj.object_list %}
-<ul class="rows">
+<ul class="tiles">
   {% for note in page_obj %}
-    <li>
-      <a href="{% url 'notes:edit' note.pk %}">{{ note.title }}</a>
-      <div class="meta">Updated {{ note.updated_at|date:"j M Y" }}</div>
+    <li class="tile tile-note">
+      <div class="tile-code" aria-hidden="true">{{ note.body|truncatechars:240|linebreaksbr }}</div>
+      <a class="tile-title" href="{% url 'notes:edit' note.pk %}">{{ note.title }}</a>
+      <div>Updated {{ note.updated_at|date:"j M Y" }}</div>
     </li>
   {% endfor %}
 </ul>

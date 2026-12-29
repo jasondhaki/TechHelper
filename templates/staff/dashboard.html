@@ -1,17 +1,22 @@
 {% extends "base.html" %}
 {% block title %}Staff{% endblock %}
-{% block content %}
-<h1 class="mb-3">Staff dashboard</h1>
-
-<div class="row g-3">
-  <div class="col-6 col-lg-3"><div class="panel h-100"><div class="meta">Total users</div><div class="fs-3">{{ user_count }}</div></div></div>
-  <div class="col-6 col-lg-3"><div class="panel h-100"><div class="meta">Questions, last 7 days</div><div class="fs-3">{{ question_count }}</div></div></div>
-  <div class="col-6 col-lg-3"><div class="panel h-100"><div class="meta">AI sessions, last 7 days</div><div class="fs-3">{{ session_count }}</div></div></div>
-  <div class="col-6 col-lg-3"><div class="panel h-100"><div class="meta">Pending requests</div><div class="fs-3">{{ pending|length }}</div></div></div>
+{% block head %}
+<div class="field page-head">
+  <div class="container-xl">
+<h1 class="mb-4">Staff dashboard</h1>
+<div class="row g-4">
+  <div class="col-6 col-lg-3"><div class="big-number">{{ user_count }}</div>Total users</div>
+  <div class="col-6 col-lg-3"><div class="big-number">{{ question_count }}</div>Questions, last 7 days</div>
+  <div class="col-6 col-lg-3"><div class="big-number">{{ session_count }}</div>AI sessions, last 7 days</div>
+  <div class="col-6 col-lg-3"><div class="big-number">{{ pending|length }}</div>Pending requests</div>
 </div>
+  </div>
+</div>
+{% endblock %}
+{% block content %}
 
 {% if perms.points.change_pointrequest %}
-<h2 class="mt-5">Pending point requests</h2>
+<h2>Pending point requests</h2>
 {% if pending %}
 <ul class="rows">
   {% for item in pending %}

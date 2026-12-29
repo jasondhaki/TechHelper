@@ -6,10 +6,11 @@ The plan only says "Bootstrap 5", so **everything here is our own choice**. Chan
 
 ## Principles
 
-1. **Code is the main content.** All code sits on dark navy panels, like an editor. Everything around it stays light and quiet.
-2. **The idea is broken code becoming fixed code.** The home page banner shows that as a diff, with the points it earned. It is the one bold element, so don't add others.
-3. **Points are always explained.** Show the cost before an action and the reason after it.
-4. **Use Bootstrap first.** Write custom CSS only when no Bootstrap class does the job. All of it goes in `static/css/site.css`.
+1. **Code is the picture.** The site has no stock images or icons. Questions show a piece of their own code, large on the home page and small in lists.
+2. **Colour has a meaning.** Every language has a colour, and a question's page takes it. Other sections have a colour of their own, so you can tell where you are. Don't add colour just for decoration.
+3. **Broken beside fixed.** The home page example and the question page both put the problem on the left and the fix on the right.
+4. **Points are always explained.** Show the cost before an action and the reason after it.
+5. **Use Bootstrap first** for layout, forms and the navbar. All custom CSS goes in `static/css/site.css`.
 
 ## Colour
 
@@ -17,66 +18,74 @@ Light theme only. Dark mode is on the plan's "Later" list.
 
 | Token | Value | Use |
 |---|---|---|
-| `--th-ink` | `#101B33` | Body text, navbar, home banner, code panels |
-| `--th-muted` | `#55617A` | Dates, authors, help text |
-| `--th-page` | `#F3F5FA` | Page background |
-| `--th-surface` | `#FFFFFF` | Panels, rows, forms |
-| `--th-line` | `#D5DBE8` | Borders |
-| `--th-primary` | `#2546E0` | Links, main button, focus, logo |
-| `--th-primary-dark` | `#1B36B5` | Hover and pressed |
-| `--th-accepted` | `#0B6B46` | Accepted or solved, points gained |
-| `--th-points` | `#7A4700` | Pending |
-| `--th-danger` | `#B3261E` | Delete, errors, points spent |
-| `--th-code`, `--th-code-muted`, `--th-code-line` | `#E4EAF8`, `#A3B0CC`, `#2E3D61` | Text, labels and borders on dark navy |
+| `--th-ink` | `#0E2B29` | Text, main buttons, code panels, footer |
+| `--th-page`, `--th-soft` | `#FFFFFF`, `#EEF4F2` | Page, and forms or empty states on it |
+| `--th-muted`, `--th-line` | `#4B6360`, `#CBD8D5` | Small details, dividers |
+| `--th-accepted`, `--th-danger` | `#0A6B4B`, `#B3261E` | Points gained; errors, delete, points spent |
+| `--field` | set by a class | The page or tile colour |
 
-Never use colour alone. Accepted solutions also say "Accepted", point changes also show `+` or `-`, and diff lines start with `+` or `-`.
+`--field` is set by `lang-…` or `field-…` classes. `base.html` puts `field-<app name>` on `<body>`, and a page can replace it with the `field` block. Always put `--th-ink` text on it; every colour passes 4.5:1 with ink.
 
-Setting `--bs-primary` alone does not recolour buttons, because Bootstrap's compiled `.btn-primary` has its own variables. `site.css` sets those.
+| Colour | Languages | Sections |
+|---|---|---|
+| Yellow | Python | Home, notes, staff |
+| Orange | JavaScript, JSON | Points |
+| Coral | Java, Ruby, HTML | |
+| Pink | CSS, Rust | AI assistant |
+| Sky | SQL, TypeScript | Jobs and internships |
+| Blue | C, C++, C#, PHP | |
+| Aqua | Go | Questions |
+| Green | Bash | Accounts and profiles |
+| Stone | Other | |
 
-**Code highlighting:** Prism's default colours are made for a light background, so `site.css` replaces them with lighter ones that pass 4.5:1 on `--th-ink`.
+Never use colour alone. The language name, "Solved", "Accepted" and `+` or `-` are always written out.
 
 ## Type
 
-The Red Hat family, saved in `static/vendor/fonts/` (SIL Open Font License, 83 KB in total). One family covers headings, text and code.
+Mona Sans (GitHub's typeface) for everything except code, which uses Red Hat Mono. Both are open source and saved in `static/vendor/fonts/`, 120 KB together.
 
-| Use | Font | Size and weight |
-|---|---|---|
-| Home banner headline | Red Hat Display | 2.25 to 3.5rem, 800 |
-| Page title (`h1`) | Red Hat Display | 2rem (1.625rem on phones), 700 |
-| Section title (`h2`) | Red Hat Display | 1.3125rem, 700 |
-| Body | Red Hat Text | 1rem, 450, line height 1.6 |
-| Meta text | Red Hat Text | 0.875rem, `--th-muted` |
-| Code only | Red Hat Mono | 0.875rem, line height 1.6 |
+| Use | Size and weight |
+|---|---|
+| Home headline | 2.375 to 4.875rem, 850, wide |
+| Page title (`h1`) | 2 to 3.25rem, 800, wide |
+| Section title (`h2`) | 1.5rem, 750, wide |
+| Big numbers (`.big-number`) | 3 to 5.5rem, 800: balance, reputation, staff counts |
+| Body | 1rem, 400, line height 1.6 |
+| Code | Red Hat Mono, 0.875rem |
 
 One `h1` per page. Sentence case everywhere, including buttons.
 
+Prism puts its own class names on code, such as `number` and `tag`. Don't reuse them as bare class names.
+
 ## Layout
 
-- Bootstrap `container-lg`. Limit prose to about `70ch`; let code use the full column.
-- Short forms (sign up, notes, point requests) use `.narrow` and are centred. Longer forms use `.form-panel`.
-- Use Bootstrap spacing classes: `2` inside groups, `3` between items, `5` between sections.
-- Corners: panels `0.625rem`, code `0.5rem`, buttons and fields `0.375rem`, labels `0.25rem`. Borders instead of shadows.
-- Two columns only on Home, stacking below `lg`.
+- Bootstrap `container-xl`. Prose is limited to about `68ch`.
+- Most pages: a coloured head (`.field.page-head`, in the `head` block) with the title and main action, then content on white.
+- Short forms (`.narrow`): the whole page takes the colour and the form sits on white.
 - Must work at 360px wide. Code scrolls inside its own box and the page never scrolls sideways.
 
 ## Components
 
 | Component | Design |
 |---|---|
-| Navbar | Dark navy with the logo, links, then balance and username. The current section is bold and underlined. Collapses below `lg` |
-| Home banner | Guests only. Headline and two buttons on the left, the diff on the right. Members see a greeting and a search box instead |
-| Balance | Text such as "120 points", linking to `/points/`. No coin icon |
-| Question row | Solution count in a box on the left, green when solved. Then title, language, "Solved", author and date |
-| Code block | Dark panel, language on the left, "Copy code" on the right. Code fields in forms look the same |
-| Accepted solution | Shown first, 2px `--th-accepted` border, "Accepted" label |
-| Points history row | Reason, date and signed amount, with amounts right-aligned using `tabular-nums` |
-| Listing row | Title, company, then type, location and deadline |
-| Chat message | Full-width panels labelled "You" (blue tint) and "Assistant" (white), so code keeps its width |
-| Label (`.tag`) | Tinted background, always with a word: pending, accepted, danger or neutral |
-| Row details (`.facts`) | Small facts in a row with space between them, no dots |
+| Home example | Four languages as radio buttons. Choosing one fades to its example and its colour. CSS only, no JavaScript |
+| Question tile | Home page. Code on the language's colour, then title, language, solution count, "Solved" |
+| Question row | Lists. Small code picture, title and details, solution count on the right |
+| Question page | Problem on the left and solutions on the right from `lg`; stacked below that |
+| Accepted solution | Shown first, on the language's colour, with an "Accepted" label |
+| Code block | Dark panel, language on the left, "Copy code" on the right |
+| Job row | Title and company, location, type, deadline in columns |
+| Chat | Your messages on the right in colour, the assistant's on the left with no box |
+| Label (`.tag`, `.solved`) | Always contains a word |
 | Empty state | One sentence and one action |
 
-**Buttons:** one `btn-primary` per form or section, `btn-outline-secondary` for the rest, `btn-on-dark` on navy, `btn-outline-danger` for delete. Use a filled `btn-danger` only on the delete confirmation page.
+**Buttons:** `btn-primary` (solid ink) for the main action, outlined for the rest, `btn-outline-danger` for delete. Use a filled `btn-danger` only on the delete confirmation page.
+
+## Motion
+
+- Only as an answer to something the reader does: switching the example, hovering over a tile, changing page.
+- Animate `opacity`, `transform` and `--field`, never sizes, so nothing jumps.
+- All motion is off with `prefers-reduced-motion`.
 
 ## Wording
 
@@ -90,4 +99,3 @@ One `h1` per page. Sentence case everywhere, including buttons.
 - Every input has a visible `<label>`. A placeholder is not a label.
 - Keep focus outlines visible, and make everything work by keyboard.
 - Icon-only buttons need an `aria-label`. Prefer text buttons.
-- Respect `prefers-reduced-motion`. The only animation is the home banner's diff, which plays once when the page opens.
