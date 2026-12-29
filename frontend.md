@@ -39,9 +39,9 @@ Delete pages share `templates/confirm_delete.html`. `500.html` must not extend `
 
 - **Fonts:** Mona Sans and Red Hat Mono, two `.woff2` files saved in `static/vendor/fonts/`, so nothing loads from Google.
 
-`base.html` blocks: `title`, `field` (the class on `<body>` that sets the page's colour), `head` (coloured, full width, above the content), `content`, `scripts`.
+`base.html` blocks: `title`, `field` (the class on `<body>` that sets the page's tint), `head` (full width, above the content), `content`, `scripts`.
 
-`site.css` is linked with `?v=3`. Raise the number when you change the file, so browsers don't pair new pages with an old copy.
+`site.css` is linked with `?v=4`. Raise the number when you change the file, so browsers don't pair new pages with an old copy.
 
 ## Forms
 

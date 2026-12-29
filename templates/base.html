@@ -8,14 +8,14 @@
   <link rel="icon" href="{% static 'favicon.svg' %}" type="image/svg+xml">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
   <link rel="stylesheet" href="{% static 'vendor/prism/prism.css' %}">
-  <link rel="stylesheet" href="{% static 'css/site.css' %}?v=3">
+  <link rel="stylesheet" href="{% static 'css/site.css' %}?v=4">
 </head>
 <body class="{% block field %}field-{{ request.resolver_match.app_name|default:'home' }}{% endblock %}">
   <a class="visually-hidden-focusable skip-link" href="#main">Skip to content</a>
   <header class="field">
   <nav class="navbar navbar-expand-lg" aria-label="Main">
     <div class="container-xl">
-      <a class="navbar-brand" href="{% url 'home' %}"><svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#0E2B29"/><path d="M12 10l-6 6 6 6M20 10l6 6-6 6" fill="none" stroke="#FFD84A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>TechHelper</a>
+      <a class="navbar-brand" href="{% url 'home' %}"><svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#1B4DB3"/><path d="M12 10l-6 6 6 6M20 10l6 6-6 6" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>TechHelper</a>
       <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav" aria-controls="nav" aria-expanded="false" aria-label="Menu">
         <span class="navbar-toggler-icon"></span>
       </button>
