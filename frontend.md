@@ -82,9 +82,9 @@ Chat is an ordinary form post and page reload. There is no streaming or `fetch` 
 | Page | Shows | Empty or special state |
 |---|---|---|
 | Home | Latest 5 questions and 5 listings. Guests see the headline and example; members see a search box and "Ask a question" | "No questions yet. Ask the first one." |
-| Questions | Search box, language filter, results, pagination | "No questions match. Clear the filters." Filters stay in pagination links |
-| Question | Body, code, solutions, answer form | Guests see "Log in to answer". The asker sees no answer form. "Accept solution" shows only to the asker, on others' solutions, while none is accepted |
-| Ask / edit | Title, body, language, code | |
+| Questions | Search box, language and tag filters, results, pagination | "No questions match. Clear the filters." Filters stay in pagination links |
+| Question | Body, code, tags, solutions with upvotes, answer form | Guests see "Log in to answer". The asker sees no answer form. "Accept solution" shows only to the asker, on others' solutions, while none is accepted. "Upvote" is hidden from guests and the solution's author |
+| Ask / edit | Title, body, language, tags, code | |
 | Profile | Username, bio, expertise, reputation, recent questions and solutions | Never shows balance or email |
 | Points | Balance, reputation, history, pending request | Rows without a solution show the note only |
 | Request points | Amount, reason | If one is pending, show it instead of the form |

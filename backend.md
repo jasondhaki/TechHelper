@@ -8,7 +8,7 @@ Models, rules, routes, AI and tests. Scope and phases are in `TechHelper-Plan.md
 |---|---|
 | `config` | Settings, root URLs, home page, `/staff/` dashboard |
 | `accounts` | `User`, signup, login, logout, profile |
-| `questions` | `Question`, `Solution` |
+| `questions` | `Question`, `Solution`, `Tag` |
 | `points` | `PointTransaction`, `PointRequest`, `services.py` |
 | `notes` | `Note` |
 | `listings` | `Listing` |
@@ -23,8 +23,9 @@ Fields are listed in section 4 of the plan. Details it leaves open:
 | Model | Details |
 |---|---|
 | `User` | `balance` and `reputation` are `IntegerField(default=0)`. `AUTH_USER_MODEL = "accounts.User"` |
-| `Question` | `author` CASCADE. `language` uses `LANGUAGES` below. `code` may be blank. Newest first |
-| `Solution` | `question` CASCADE, `author` CASCADE. `code` may be blank. Accepted first, then oldest first. No language field, so it uses the question's |
+| `Question` | `author` CASCADE. `language` uses `LANGUAGES` below. `code` may be blank. `tags` is many-to-many. Newest first |
+| `Tag` | `name` is unique, lowercase, up to 30 characters. `QuestionForm` cleans names and allows 5 per question |
+| `Solution` | `question` CASCADE, `author` CASCADE. `code` may be blank. `upvoters` is many-to-many with `User`, so one vote each. The question page shows accepted first, then most upvotes, then oldest. No language field, so it uses the question's |
 | `PointTransaction` | `user` CASCADE. `solution` **SET_NULL**, so deleting a question never deletes history rows. Newest first |
 | `PointRequest` | `user` CASCADE, `reviewed_by` SET_NULL. `status`: `pending`, `approved`, `rejected`. The form accepts amounts from 1 to `MAX_POINT_REQUEST` |
 | `Note` | `owner` CASCADE. Most recently updated first |
@@ -98,6 +99,7 @@ Names are `app:name`. "Owner" means a non-owner gets a 404.
 | `/questions/<id>/solutions/` **(added)** | POST | `questions:solve` | Member, not the asker |
 | `/solutions/<id>/edit/`, `/delete/` **(added)** | GET, POST | `questions:solution_edit`, `questions:solution_delete` | Author, until accepted |
 | `/solutions/<id>/accept/` | POST | `questions:accept` | Asker |
+| `/solutions/<id>/upvote/`, `/remove-upvote/` **(added)** | POST | `questions:upvote`, `questions:remove_upvote` | Member, not the solution's author |
 | `/points/` | GET | `points:history` | Member |
 | `/points/request/` | GET, POST | `points:request` | Member |
 | `/notes/`, `/notes/new/` | GET; GET, POST | `notes:list`, `notes:create` | Member, own notes |
@@ -110,7 +112,8 @@ Names are `app:name`. "Owner" means a non-owner gets a 404.
 | `/staff/requests/<id>/approve/`, `/reject/` **(added)** | POST | `staff_approve`, `staff_reject` | Staff |
 | `/admin/` | | | Staff |
 
-- Question search is `icontains` on title and body (`?q=`), plus `?language=`. Lists show 20 per page.
+- Question search is `icontains` on title and body (`?q=`), plus `?language=` and `?tag=` (one exact tag). Lists show 20 per page.
+- Upvotes never change points or reputation.
 - Listings show only if `is_active` and the deadline is empty or not past. Filter with `?kind=job` or `?kind=internship`.
 - Editing someone else's question or solution returns 403, because it is public. Notes and chats return 404, so their existence stays private.
 - Delete pages use GET to confirm and POST to delete.
@@ -184,7 +187,9 @@ Use Django's `TestCase`, with tests in each app's `tests.py`. Patch the Gemini c
 | Points | Staff can't approve their own request |
 | Points | A second pending request is refused, and so is an amount of 0, -5 or 201 |
 | Questions | An asker can't post a solution to their own question |
-| Access | GET on accept, end, approve and reject returns 405 |
+| Upvotes | One vote per person, none on your own solution, no effect on points |
+| Tags | Names are cleaned, bad ones save nothing, and filtering keeps the solution count right |
+| Access | GET on accept, upvote, end, approve and reject returns 405 |
 | Listings | Expired and inactive listings are hidden; a `javascript:` URL is refused |
 | AI | A later failure gives no refund and saves nothing |
 | AI | A refund can't happen twice |

@@ -25,6 +25,18 @@ class Language(models.TextChoices):
     PLAIN = "plain", "Other"
 
 
+class Tag(models.Model):
+    """A topic such as "django". Names are cleaned by QuestionForm."""
+
+    name = models.CharField(max_length=30, unique=True)
+
+    class Meta:
+        ordering = ["name"]
+
+    def __str__(self):
+        return self.name
+
+
 class QuestionQuerySet(models.QuerySet):
     def with_status(self):
         """Add what a question row shows, so a list doesn't run extra queries per row."""
@@ -43,6 +55,7 @@ class Question(models.Model):
     body = models.TextField("details", max_length=10_000)
     language = models.CharField(max_length=20, choices=Language, default=Language.PYTHON)
     code = models.TextField("source code", max_length=30_000, blank=True)
+    tags = models.ManyToManyField(Tag, blank=True, related_name="questions")
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -65,6 +78,10 @@ class Solution(models.Model):
     code = models.TextField("source code", max_length=30_000, blank=True)
     # Only points/services.py may change this.
     is_accepted = models.BooleanField(default=False, editable=False)
+    # Django stores one row per solution and user, so nobody can vote twice.
+    upvoters = models.ManyToManyField(
+        settings.AUTH_USER_MODEL, blank=True, editable=False, related_name="upvoted_solutions"
+    )
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

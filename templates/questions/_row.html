@@ -7,6 +7,7 @@
       <span class="lang">{{ question.get_language_display }}</span>
       <span>{{ question.author.username }}</span>
       <span>{{ question.created_at|date:"j M Y" }}</span>
+      {% for tag in question.tags.all %}<span class="tag">{{ tag.name }}</span>{% endfor %}
     </div>
   </div>
   <div class="answers"><span><strong>{{ question.solution_count }}</strong> solution{{ question.solution_count|pluralize }}</span>{% if question.is_solved %} <span class="solved">Solved</span>{% endif %}</div>

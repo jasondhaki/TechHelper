@@ -14,4 +14,6 @@ urlpatterns = [
     path("solutions/<int:pk>/edit/", views.solution_edit, name="solution_edit"),
     path("solutions/<int:pk>/delete/", views.solution_delete, name="solution_delete"),
     path("solutions/<int:pk>/accept/", views.accept, name="accept"),
+    path("solutions/<int:pk>/upvote/", views.upvote, name="upvote"),
+    path("solutions/<int:pk>/remove-upvote/", views.remove_upvote, name="remove_upvote"),
 ]

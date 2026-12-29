@@ -20,6 +20,9 @@
   <h2>The problem</h2>
   <div class="prose">{{ question.body|linebreaks }}</div>
   {% include "includes/code_block.html" with code=question.code language=question.language label=question.get_language_display only %}
+  {% if tags %}
+  <p class="facts"><span class="meta">Tags</span> {% for tag in tags %}<a class="tag" href="{% url 'questions:list' %}?tag={{ tag.name|urlencode }}">{{ tag.name }}</a>{% endfor %}</p>
+  {% endif %}
   {% if is_asker %}
   <div class="d-flex gap-2">
     <a class="btn btn-sm btn-outline-secondary" href="{% url 'questions:edit' question.pk %}">Edit question</a>
@@ -39,15 +42,24 @@
   </div>
   <div class="prose">{{ solution.body|linebreaks }}</div>
   {% include "includes/code_block.html" with code=solution.code language=question.language label=question.get_language_display only %}
+  <div class="d-flex flex-wrap align-items-center gap-2">
+    <span class="meta">{{ solution.vote_count }} upvote{{ solution.vote_count|pluralize }}</span>
+    {% if user.is_authenticated and solution.author_id != user.pk %}
+    <form method="post" action="{% if solution.has_voted %}{% url 'questions:remove_upvote' solution.pk %}{% else %}{% url 'questions:upvote' solution.pk %}{% endif %}">
+      {% csrf_token %}
+      <button class="btn btn-sm btn-outline-secondary" aria-label="{% if solution.has_voted %}Remove upvote from{% else %}Upvote{% endif %} solution by {{ solution.author.username }}">{% if solution.has_voted %}Remove upvote{% else %}Upvote{% endif %}</button>
+    </form>
+    {% endif %}
+  </div>
   {% if is_asker and not is_solved and solution.author_id != user.pk %}
-  <form method="post" action="{% url 'questions:accept' solution.pk %}" class="d-flex flex-wrap align-items-center gap-2">
+  <form method="post" action="{% url 'questions:accept' solution.pk %}" class="d-flex flex-wrap align-items-center gap-2 mt-3">
     {% csrf_token %}
     <button class="btn btn-sm btn-primary" data-busy="Accepting…" aria-label="Accept solution by {{ solution.author.username }}">Accept solution</button>
     <span class="meta">This can't be changed later.</span>
   </form>
   {% endif %}
   {% if solution.author_id == user.pk and not solution.is_accepted %}
-  <div class="d-flex gap-2">
+  <div class="d-flex gap-2 mt-3">
     <a class="btn btn-sm btn-outline-secondary" href="{% url 'questions:solution_edit' solution.pk %}">Edit solution</a>
     <a class="btn btn-sm btn-outline-danger" href="{% url 'questions:solution_delete' solution.pk %}">Delete solution</a>
   </div>

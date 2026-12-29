@@ -28,7 +28,9 @@ A Q&A web app for developers. Users post questions with their source code, get s
 
 ### Later (only after version 1 is live)
 
-Upvotes, expert badges, tags, email notifications, password reset by email, feedback form, streaming AI replies, dark mode.
+Expert badges, email notifications, password reset by email, feedback form, streaming AI replies, dark mode.
+
+**Built since version 1:** upvotes on solutions, and tags on questions.
 
 ### Not building
 
@@ -42,6 +44,7 @@ Real payments, real-time chat, a mobile app, a separate React frontend.
 |---|:---:|:---:|:---:|
 | Read questions, solutions and listings | Yes | Yes | Yes |
 | Post questions and solutions | | Yes | Yes |
+| Upvote other people's solutions | | Yes | Yes |
 | Accept a solution on their own question | | Yes | Yes |
 | Keep notes, request points, use the AI | | Yes | Yes |
 | Post and edit listings | | | Yes |
@@ -83,6 +86,8 @@ erDiagram
     USER ||--o{ QUESTION : asks
     USER ||--o{ SOLUTION : writes
     QUESTION ||--o{ SOLUTION : has
+    QUESTION }o--o{ TAG : has
+    USER }o--o{ SOLUTION : upvotes
     USER ||--o{ POINT_TRANSACTION : has
     USER ||--o{ POINT_REQUEST : makes
     USER ||--o{ NOTE : owns
@@ -94,8 +99,9 @@ erDiagram
 | Model | Main fields |
 |---|---|
 | **User** (extends `AbstractUser`) | bio, expertise, balance, reputation |
-| **Question** | author, title, body, language, code, created_at, updated_at |
-| **Solution** | question, author, body, code, is_accepted, created_at |
+| **Question** | author, title, body, language, code, tags, created_at, updated_at |
+| **Tag** | name |
+| **Solution** | question, author, body, code, is_accepted, upvoters, created_at |
 | **PointTransaction** | user, amount, kind, solution (optional), note, created_at |
 | **PointRequest** | user, amount, reason, status, reviewed_by, reviewed_at, admin_note |
 | **Note** | owner, title, body, updated_at |
@@ -145,11 +151,12 @@ techhelper/
 | `/` | Home: latest questions and listings | Everyone |
 | `/accounts/signup/`, `/login/`, `/logout/` | Authentication | Everyone |
 | `/u/<username>/` | Public profile with reputation | Everyone |
-| `/questions/` | List with search and language filter | Everyone |
+| `/questions/` | List with search, language and tag filters | Everyone |
 | `/questions/new/` | Ask a question | Member |
 | `/questions/<id>/` | Question, solutions and answer form | Everyone |
 | `/questions/<id>/edit/`, `/delete/` | Edit or delete | Author |
 | `/solutions/<id>/accept/` | Accept (POST only) | Asker |
+| `/solutions/<id>/upvote/`, `/remove-upvote/` | Upvote (POST only) | Member, not the solution's author |
 | `/points/` | Balance and history | Member |
 | `/points/request/` | Ask for points | Member |
 | `/notes/` | Notes: list, add, edit, delete | Owner |

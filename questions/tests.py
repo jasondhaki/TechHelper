@@ -9,7 +9,7 @@ from points.models import PointTransaction
 from points.services import accept_solution
 
 from .forms import SolutionForm
-from .models import Question, Solution
+from .models import Question, Solution, Tag
 
 SCRIPT = "<script>alert(1)</script>"
 ESCAPED = "&lt;script&gt;alert(1)&lt;/script&gt;"
@@ -70,12 +70,12 @@ class ListTests(QuestionTestCase):
         self.assertContains(self.client.get(reverse("questions:list")), "Ask the first one")
 
     def test_query_count_does_not_grow(self):
-        with self.assertNumQueries(2):  # count, then one page of rows
+        with self.assertNumQueries(3):  # count, one page of rows, then their tags
             self.client.get(reverse("questions:list"))
         for user in (self.solver, self.other):
             question = Question.objects.create(author=user, title="More", body="x")
             Solution.objects.create(question=question, author=self.asker, body="x")
-        with self.assertNumQueries(2):
+        with self.assertNumQueries(3):
             self.client.get(reverse("questions:list"))
 
 
@@ -173,12 +173,12 @@ class QuestionTests(QuestionTestCase):
         self.assertEqual(self.client.get(reverse("questions:detail", args=[9999])).status_code, 404)
 
     def test_detail_query_count_does_not_grow(self):
-        with self.assertNumQueries(2):  # question, then its solutions
+        with self.assertNumQueries(3):  # question, its solutions, then its tags
             self.client.get(self.question.get_absolute_url())
         for n in range(3):
             author = User.objects.create_user(f"user{n}")
             Solution.objects.create(question=self.question, author=author, body="x")
-        with self.assertNumQueries(2):
+        with self.assertNumQueries(3):
             self.client.get(self.question.get_absolute_url())
 
 
@@ -318,3 +318,103 @@ class AcceptTests(QuestionTestCase):
         self.assertPaid(self.solver, 25)
         row = PointTransaction.objects.get()
         self.assertEqual((row.solution, row.note), (None, "Loop never ends"))
+
+
+class UpvoteTests(QuestionTestCase):
+    def test_vote_twice_counts_once_then_remove(self):
+        self.client.force_login(self.other)
+        for _ in range(2):
+            response = self.client.post(self.url("upvote", self.solution))
+            self.assertRedirects(response, self.solution.get_absolute_url())
+        self.assertEqual(self.solution.upvoters.count(), 1)
+        page = self.client.get(self.question.get_absolute_url())
+        self.assertContains(page, "1 upvote<")
+        self.assertContains(page, ">Remove upvote<")
+        for _ in range(2):
+            self.client.post(self.url("remove_upvote", self.solution))
+        self.assertEqual(self.solution.upvoters.count(), 0)
+        self.assertContains(self.client.get(self.question.get_absolute_url()), ">Upvote<")
+
+    def test_cannot_vote_for_own_solution(self):
+        self.client.force_login(self.solver)
+        self.assertEqual(self.client.post(self.url("upvote", self.solution)).status_code, 403)
+        self.assertEqual(self.solution.upvoters.count(), 0)
+        self.assertNotContains(self.client.get(self.question.get_absolute_url()), ">Upvote<")
+
+    def test_guests_see_the_count_but_cannot_vote(self):
+        page = self.client.get(self.question.get_absolute_url())
+        self.assertContains(page, "0 upvotes")
+        self.assertNotContains(page, ">Upvote<")
+        for name in ("upvote", "remove_upvote"):
+            url = self.url(name, self.solution)
+            self.assertRedirects(self.client.post(url), f"{reverse('accounts:login')}?next={url}")
+            self.assertEqual(self.client.get(url).status_code, 405)
+
+    def test_accepted_first_then_votes_then_oldest(self):
+        second = Solution.objects.create(question=self.question, author=self.other, body="Second")
+        third = Solution.objects.create(question=self.question, author=self.other, body="Third")
+        third.upvoters.add(self.asker, self.solver)
+
+        def order():
+            return list(self.client.get(self.question.get_absolute_url()).context["solutions"])
+
+        self.assertEqual(order(), [third, self.solution, second])
+        accept_solution(second, by=self.asker)
+        self.assertEqual(order(), [second, third, self.solution])
+
+    def test_votes_never_change_points(self):
+        self.client.force_login(self.other)
+        self.client.post(self.url("upvote", self.solution))
+        self.solver.refresh_from_db()
+        self.assertEqual((self.solver.balance, self.solver.reputation), (0, 0))
+        self.assertFalse(PointTransaction.objects.exists())
+
+
+class TagTests(QuestionTestCase):
+    def names(self, question):
+        return [tag.name for tag in question.tags.all()]
+
+    def post(self, tags, url=None):
+        data = {"title": "Tagged", "body": "Why?", "language": "python", "tags": tags}
+        return self.client.post(url or reverse("questions:create"), data)
+
+    def test_create_cleans_and_reuses_tags(self):
+        Tag.objects.create(name="django")
+        self.client.force_login(self.other)
+        self.post(" Django, unit  tests,, django, C++ ")
+        question = Question.objects.get(title="Tagged")
+        self.assertEqual(self.names(question), ["c++", "django", "unit-tests"])
+        self.assertEqual(question.author, self.other)
+        self.assertEqual(Tag.objects.count(), 3)
+
+    def test_edit_shows_changes_and_clears_tags(self):
+        self.question.tags.add(Tag.objects.create(name="loops"), Tag.objects.create(name="basics"))
+        self.client.force_login(self.asker)
+        url = self.url("edit", self.question)
+        self.assertContains(self.client.get(url), 'value="basics, loops"')
+        self.post("loops, while", url)
+        self.assertEqual(self.names(self.question), ["loops", "while"])
+        self.post("", url)
+        self.assertEqual(self.names(self.question), [])
+
+    def test_bad_tags_are_refused_and_save_nothing(self):
+        self.client.force_login(self.other)
+        for tags in ("a,b,c,d,e,f", "x" * 31, "<script>", "...", "good, b@d"):
+            self.assertIn("tags", self.post(tags).context["form"].errors, tags)
+        self.assertEqual(Question.objects.count(), 1)
+        self.assertFalse(Tag.objects.exists())
+
+    def test_filter_by_tag_keeps_the_solution_count(self):
+        self.question.tags.add(Tag.objects.create(name="c++"), Tag.objects.create(name="loops"))
+        Solution.objects.create(question=self.question, author=self.other, body="Or return")
+        Question.objects.create(author=self.asker, title="Untagged", body="x")
+        link = f"{reverse('questions:list')}?tag=c%2B%2B"
+        self.assertContains(self.client.get(self.question.get_absolute_url()), f'href="{link}"')
+        page = self.client.get(link)
+        self.assertEqual([(q.title, q.solution_count) for q in page.context["page_obj"]], [("Loop never ends", 2)])
+        self.assertContains(page, '<input type="hidden" name="tag" value="c++">', html=True)
+        list_url = reverse("questions:list")
+        self.assertContains(page, f'<a href="{list_url}?">Show all tags</a>')
+        page = self.client.get(link + "&q=zzz")
+        self.assertContains(page, "Clear the filters")
+        self.assertContains(page, f'<a href="{list_url}?q=zzz">Show all tags</a>')

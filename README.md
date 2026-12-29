@@ -10,8 +10,8 @@ Built with **Python, Django 5.2, SQLite, Bootstrap 5 and the Google Gemini API**
 
 ## Features
 
-- **Questions with code:** syntax highlighting for 16 languages, a copy button, search and a language filter
-- **Solutions:** the person who asked can accept one, which is final and pays its author 25 points
+- **Questions with code:** syntax highlighting for 16 languages, a copy button, tags, search and a language filter
+- **Solutions:** the person who asked can accept one, which is final and pays its author 25 points. Upvotes move the most helpful ones up
 - **Points and reputation:** every change has a history row, and spending points never lowers reputation
 - **AI assistant:** a session costs 50 points and allows 20 messages. If the first reply fails, the points come back
 - **Private notes:** nobody else can open them, including staff
@@ -91,7 +91,7 @@ To make your own administrator, run `python manage.py createsuperuser`. To make 
 python manage.py test
 ```
 
-There are 141 tests. They use a fake AI reply, so they work offline and don't use your Gemini quota.
+There are 150 tests. They use a fake AI reply, so they work offline and don't use your Gemini quota.
 
 ## How it works
 
