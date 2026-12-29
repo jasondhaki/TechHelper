@@ -4,6 +4,8 @@ A Q&A web app for developers. Post a question with your source code, get solutio
 
 Built with **Python, Django 5.2, SQLite, Bootstrap 5 and the Google Gemini API**.
 
+**Live demo:** https://jasondhaki.pythonanywhere.com
+
 ![Home page with the latest questions and job listings](docs/screenshots/home.png)
 
 ## Features

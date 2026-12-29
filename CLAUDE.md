@@ -4,7 +4,7 @@ Q&A web app for developers: post questions with code, earn points for accepted s
 
 **Stack:** Python, Django 5.2 LTS, SQLite, Django templates, Bootstrap 5, plain JavaScript, Google Gemini API. One developer, free tiers only.
 
-**Status:** version 1 is built and tested. Not deployed yet; the steps are in `systems.md`.
+**Status:** version 1 is built and tested. Live at https://jasondhaki.pythonanywhere.com; update steps are in `systems.md`.
 
 ## Where to look
 

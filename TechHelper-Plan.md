@@ -285,7 +285,7 @@ Finish each phase, commit it, and pass its check before moving on.
 - [x] Create the custom `User` model, then run the first migration
 - [x] Build `base.html` with Bootstrap 5 and a navbar
 - [x] Build signup, login, logout and profile
-- [ ] **Deploy this small version now** and make one test Gemini call from the server
+- [x] **Deploy this small version now** and make one test Gemini call from the server
 
 **Check:** a friend can sign up on the live link.
 
@@ -366,7 +366,7 @@ Replace the Gemini call with a fake one in tests, so they run offline and don't 
 ## 11. Security checklist
 
 - [x] The secret key and Gemini key are only in `.env`, and never in any commit
-- [ ] `DEBUG = False` and a correct `ALLOWED_HOSTS` on the live site
+- [x] `DEBUG = False` and a correct `ALLOWED_HOSTS` on the live site
 - [x] Every form has `{% csrf_token %}`
 - [x] Actions that change data accept POST only
 - [x] Private pages use `@login_required` **and** check the owner
